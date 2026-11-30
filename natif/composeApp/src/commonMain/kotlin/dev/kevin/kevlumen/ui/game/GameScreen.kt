@@ -81,6 +81,7 @@ fun GameContent(
             BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
                 val vw = maxWidth.value
                 val vh = maxHeight.value
+                val narrow = maxWidth < Dimens.compactWidth
                 var hudBottom by remember { mutableFloatStateOf(0f) }
                 var tipBottom by remember { mutableFloatStateOf(0f) }
                 val tip = tipText(state, vw, vh)
@@ -96,7 +97,7 @@ fun GameContent(
                         name = state.name,
                         sound = state.sound,
                         actions = hud,
-                        buttonSize = if (maxWidth < Dimens.compactWidth) Dimens.iconButtonSmall else Dimens.iconButton,
+                        buttonSize = if (narrow) Dimens.iconButtonSmall else Dimens.iconButton,
                         modifier =
                             Modifier.onGloballyPositioned {
                                 hudBottom = (it.positionInParent().y + it.size.height) / density.density
