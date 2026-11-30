@@ -221,6 +221,18 @@ try {
   await pp.tap('#bFx');
   check(await pp.evaluate(() => __kl.fx), 'iPhone SE : interrupteur actionnable au doigt');
   await ph.close();
+
+  // téléphone couché : écran titre et aide entiers (le titre était coupé en haut, impossible à faire défiler)
+  const ls = await browser.newContext({ ...devices['Pixel 7'], viewport: { width: 915, height: 412 } });
+  const lp = await ls.newPage();
+  await lp.goto(URL);
+  const top = await lp.evaluate(() => { document.getElementById('title').scrollTop = 0; return document.querySelector('#title h1').getBoundingClientRect().top; });
+  check(top >= 0, `Pixel 7 couché : le titre « KevLumen » est entièrement visible (haut à ${Math.round(top)} px)`);
+  await lp.tap('#bHelp'); await shown(lp, 'help');
+  const helpTop = await lp.evaluate(() => { document.getElementById('help').scrollTop = 0; return document.getElementById('helpT').getBoundingClientRect().top; });
+  check(helpTop >= 0, `Pixel 7 couché : le haut de l'aide est atteignable (${Math.round(helpTop)} px)`);
+  await lp.screenshot({ path: `${OUT}/clavier-3-paysage-aide.png` });
+  await ls.close();
 } finally { await browser.close(); server.stop(); }
 console.log(fails.length ? `\n${fails.length} échec(s).` : '\nClavier et accessibilité : tout est bon.');
 process.exit(fails.length ? 1 : 0);
