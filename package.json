@@ -1,6 +1,6 @@
 {
   "name": "kevlumen",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -15,7 +15,8 @@
     "smoke": "node tests/e2e/smoke.mjs",
     "partie": "node tests/e2e/partie.mjs",
     "clavier": "node tests/e2e/clavier.mjs",
-    "e2e": "npm run smoke && npm run partie && npm run clavier",
+    "manette": "node tests/e2e/manette.mjs",
+    "e2e": "npm run smoke && npm run partie && npm run clavier && npm run manette",
     "check": "npm run typecheck && npm test && npm run build && npm run e2e",
     "niveaux": "vite-node outils/fabriquer.ts",
     "niveaux:verifier": "vite-node outils/verifier.ts",
