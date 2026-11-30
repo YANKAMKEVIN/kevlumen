@@ -106,3 +106,21 @@ npm run check       # tout, dans l'ordre de la CI
 `.github/workflows/tests.yml`, sur chaque PR et chaque push sur `main` : types, tests unitaires avec seuils de couverture, build, puis fumée, partie complète et clavier dans Chromium. Tout échec bloque.
 Reste à régler par le propriétaire du dépôt : rendre ces vérifications obligatoires avant fusion (*Settings > Branches > main*).
 Sur `main`, si tout passe, le build est publié sur GitHub Pages (réglage à faire une fois dans le dépôt : *Settings > Pages > Source : GitHub Actions*).
+
+## Appli Android
+
+KevLumen existe aussi en appli Android (Capacitor) : plein écran, icône et écran de démarrage tirés de l'illustration du titre, polices et images embarquées (aucune connexion nécessaire).
+
+- **Télécharger** : [kevlumen.apk](https://github.com/yankamkevin/kevlumen/releases/latest/download/kevlumen.apk) (dernière version publiée).
+- **Bouton retour** : comme Échap sur les écrans (aide, niveaux, victoire) ; sur le plateau, il ouvre la liste des niveaux (la partie en cours est gardée) ; au titre, il quitte l'appli.
+- **Arrière-plan** : son coupé, plus aucune image ; tout reprend au retour.
+- **CI** (`.github/workflows/android.yml`) : construction de l'APK, puis parcours au doigt sur un émulateur Android (`tests/e2e/android.mjs`, premier niveau résolu en glissant les pièces) ; à chaque fusion sur `main`, l'APK est publié dans les Releases (`android-v<version>`).
+
+```bash
+npm run mobile:sync     # build + contrôle de dist/ + copie dans android/
+npm run mobile:apk      # APK de release (signé si les secrets ANDROID_KEYSTORE_* existent)
+npm run mobile:icones   # régénère icônes et écran de démarrage (mobile/mobile.config.json)
+npm run mobile:test     # parcours au doigt sur un Android branché (adb)
+```
+
+Signature : `bash mobile/creer-cle.sh kevlumen` crée la clé et l'enregistre dans les secrets GitHub (jamais dans le dépôt).

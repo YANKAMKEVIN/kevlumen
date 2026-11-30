@@ -1,0 +1,15 @@
+{
+  "appId": "dev.kevin.kevlumen",
+  "appName": "KevLumen",
+  "webDir": "dist",
+  "backgroundColor": "#07060f",
+  "loggingBehavior": "debug",
+  "android": {
+    "backgroundColor": "#07060f",
+    "allowMixedContent": false,
+    "captureInput": false
+  },
+  "plugins": {
+    "SystemBars": { "insetsHandling": "disable", "hidden": true }
+  }
+}
