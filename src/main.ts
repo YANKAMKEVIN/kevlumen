@@ -1,11 +1,22 @@
 /** Point d'entrée : démarrage, boucle d'affichage, pause quand l'onglet est caché. */
+// Polices embarquées (sous-ensemble latin, licence SIL OFL) : le jeu s'affiche pareil hors ligne,
+// dans l'appli Android comme dans le navigateur, sans requête vers un service tiers.
+import '@fontsource/cormorant-garamond/latin-500.css';
+import '@fontsource/cormorant-garamond/latin-600.css';
+import '@fontsource/cormorant-garamond/latin-500-italic.css';
+import '@fontsource/outfit/latin-300.css';
+import '@fontsource/outfit/latin-400.css';
+import '@fontsource/outfit/latin-500.css';
+import '@fontsource/outfit/latin-600.css';
 import './style.css';
 import { Snd } from './app/audio';
 import { loadArt } from './app/art';
 import { resize } from './app/game';
 import { initInput } from './app/input';
 import { initKeyboard } from './app/keyboard';
-import { initUI, startLevel } from './app/ui';
+import { ecranOuvert, initUI, startLevel } from './app/ui';
+import { $ } from './app/dom';
+import { initNatif } from './native/natif';
 import { LEVELS } from './engine/levels';
 import { isWin, trace } from './engine/sim';
 import { isLooping, startLoop, stopLoop } from './view/frame';
@@ -17,9 +28,17 @@ initUI();
 initInput();
 initKeyboard();
 window.addEventListener('resize', resize);
-document.addEventListener('visibilitychange', () => {
-  Snd.setHidden(document.hidden);
-  if (document.hidden) stopLoop(); else startLoop();
+/** Arrière-plan (onglet caché, appli Android derrière) : son coupé, plus aucune image. */
+function veille(cachee: boolean): void {
+  Snd.setHidden(cachee);
+  if (cachee) stopLoop(); else startLoop();
+}
+document.addEventListener('visibilitychange', () => veille(document.hidden));
+// Appli Android : bouton retour (comme Échap ou le bouton de retour de l'écran) et arrière-plan.
+initNatif({
+  etatRetour: () => ({ ecran: ecranOuvert(), enJeu: etat.mode === 'play' }),
+  retour: a => $(a).click(),
+  veille,
 });
 resize();
 startLoop();

@@ -45,6 +45,11 @@ function show(id: Screen | null): void {
   f?.focus({ preventScroll: id !== 'select' });
 }
 
+/** Écran ouvert par-dessus le plateau (titre, niveaux, victoire, aide), ou null. */
+export function ecranOuvert(): Screen | null {
+  return SCREENS.find(s => !$(s).classList.contains('hide')) ?? null;
+}
+
 /** Échap ferme l'écran ouvert (aide, niveaux, victoire) comme son bouton de retour. */
 function onScreenKey(e: KeyboardEvent): void {
   if (e.key !== 'Escape') return;

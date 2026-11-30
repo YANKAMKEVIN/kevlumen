@@ -1,0 +1,8 @@
+{
+  "$comment": "Kit mobile : icône et écran de démarrage tirés de l'illustration du titre (le grand cristal où convergent les rayons, src/assets/art/titre.webp). appId et nom : capacitor.config.json.",
+  "icon": {
+    "background": "src/assets/art/titre.webp",
+    "backgroundCrop": { "left": 640, "top": 390, "width": 680, "height": 680 },
+    "color": "#07060f"
+  }
+}
