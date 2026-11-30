@@ -14,12 +14,13 @@ import { loadArt } from './app/art';
 import { resize } from './app/game';
 import { initInput } from './app/input';
 import { initKeyboard } from './app/keyboard';
+import { initManette, pollManette } from './app/manette';
 import { ecranOuvert, initUI, startLevel } from './app/ui';
 import { $ } from './app/dom';
 import { initNatif } from './native/natif';
 import { LEVELS } from './engine/levels';
 import { isWin, trace } from './engine/sim';
-import { isLooping, startLoop, stopLoop } from './view/frame';
+import { frameHooks, isLooping, startLoop, stopLoop } from './view/frame';
 import { fx } from './view/fx';
 import { particleCount } from './view/particles';
 import { etat } from './view/state';
@@ -27,6 +28,7 @@ import { etat } from './view/state';
 initUI();
 initInput();
 initKeyboard();
+initManette();
 window.addEventListener('resize', resize);
 /** Arrière-plan (onglet caché, appli Android derrière) : son coupé, plus aucune image. */
 function veille(cachee: boolean): void {
@@ -40,6 +42,7 @@ initNatif({
   retour: a => $(a).click(),
   veille,
 });
+frameHooks.avant = pollManette;
 resize();
 startLoop();
 
