@@ -2,9 +2,10 @@
 import { angFor, animOf, stepAnim } from './anim';
 import { drawBg } from './background';
 import { drawBeams } from './beams';
-import { crystalStates, drawBoard, drawHint, drawTray } from './board';
+import { crystalStates, drawBoard, drawCursor, drawHint, drawTray } from './board';
 import { cv, ctx } from './canvas';
 import { ease, TAU } from './color';
+import { fx } from './fx';
 import { cellCenter } from './layout';
 import { burst, drawMotes, drawParticles, spawn } from './particles';
 import { drawPiece } from './pieces';
@@ -58,7 +59,7 @@ function drawPlay(dt: number): void {
         if (s.ok) okCount++;
         if (s.ok && !etat.lastOkSet.has(i)) { etat.lastOkSet.add(i); frameHooks.crystal(etat.crysOrder++); burst(x, y, g.c ?? 7, 26, 1.2); an.pop = .25; }
         if (!s.ok && etat.lastOkSet.has(i)) etat.lastOkSet.delete(i);
-        if (s.ok && Math.random() < dt * 6) {
+        if (s.ok && !fx.reduced && Math.random() < dt * 6) {
           const a = Math.random() * TAU;
           spawn(x + Math.cos(a) * cs * .3, y + Math.sin(a) * cs * .3, Math.cos(a) * 18, Math.sin(a) * 18 - 14, 1 + Math.random(), g.c ?? 7, 1 + Math.random() * 1.4);
         }
@@ -74,13 +75,26 @@ function drawPlay(dt: number): void {
     if (T - etat.hint.t0 > HINT_SECONDS) etat.hint = null;
     else { const [x, y] = cellCenter(lay, W, etat.hint.i); drawHint(ctx, etat.hint, x, y, cs, T); }
   }
-  drawTray(ctx, lay, p.tray, T);
+  // curseur du clavier, avec la pièce choisie en transparence sur une case libre
+  const kb = etat.kb;
+  if (kb.on && kb.cell >= 0 && kb.cell < p.grid.length) {
+    const [x, y] = cellCenter(lay, W, kb.cell);
+    const tp = kb.held >= 0 ? p.tray[kb.held] : undefined;
+    if (tp && !p.grid[kb.cell]) {
+      const o = etat.kbO;
+      ctx.save(); ctx.globalAlpha = .6;
+      drawPiece(ctx, { t: tp.t, o, c: tp.c, a: angFor({ t: tp.t, o }) }, x, y, cs, { base: true }, T);
+      ctx.restore();
+    }
+    drawCursor(ctx, x, y, cs, T);
+  }
+  drawTray(ctx, lay, p.tray, T, kb.on ? kb.held : -1, kb.on);
   // victoire : tous les rayons dévoilés, tous les cristaux allumés, rien en main
   if (!p.won && revealed && need > 0 && okCount === need && !drag && p.declareWin()) {
     etat.wonT = T;
     frameHooks.onWin();
   }
-  if (p.won && T - etat.wonT < 1.2 && Math.random() < .5 && etat.lastOkSet.size) {
+  if (p.won && !fx.reduced && T - etat.wonT < 1.2 && Math.random() < .5 && etat.lastOkSet.size) {
     const ids = [...etat.lastOkSet];
     burstAt(ids[(Math.random() * ids.length) | 0], WIN_COLORS[(Math.random() * 7) | 0], 4, 1.6);
   }

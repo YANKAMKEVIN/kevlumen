@@ -1,4 +1,4 @@
-/** Les 30 niveaux et les 6 chapitres : données générées par outils/gen.js et vérifiées par le solveur (tests/engine/solver.test.ts). */
+/** Les 30 niveaux et les 6 chapitres : données fabriquées par outils/ (npm run niveaux) et vérifiées par le solveur (tests/unit/engine/solver*.test.ts). */
 import type { Level } from './types';
 
 export const LEVELS: Level[] = [

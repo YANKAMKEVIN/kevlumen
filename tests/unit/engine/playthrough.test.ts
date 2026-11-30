@@ -3,7 +3,7 @@
 import { expect, test } from 'vitest';
 import { LEVELS } from '../../../src/engine/levels';
 import { maxUnlocked, nextUnfinished, recordWin, totals } from '../../../src/engine/progress';
-import { KEY, load, write } from '../../../src/engine/save';
+import { KEY, load, SAVE_VERSION, write } from '../../../src/engine/save';
 import { memStore, playSolution } from '../helpers';
 
 test('partie complète : les 30 niveaux, étoiles, déblocage, sauvegarde relue', () => {
@@ -30,7 +30,7 @@ test('partie complète : les 30 niveaux, étoiles, déblocage, sauvegarde relue'
   const p = playSolution(5); p.declareWin();
   recordWin(save, 5, p.hintsUsed); write(store, save);
   expect(load(store).done[5]).toBe(3);
-  expect(JSON.parse(store.getItem(KEY) as string).version).toBe(2);
+  expect(JSON.parse(store.getItem(KEY) as string).version).toBe(SAVE_VERSION);
 });
 
 test('chaque niveau gagné compte au moins un coup par pièce posée', () => {

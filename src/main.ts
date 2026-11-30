@@ -4,15 +4,18 @@ import { Snd } from './app/audio';
 import { loadArt } from './app/art';
 import { resize } from './app/game';
 import { initInput } from './app/input';
+import { initKeyboard } from './app/keyboard';
 import { initUI, startLevel } from './app/ui';
 import { LEVELS } from './engine/levels';
 import { isWin, trace } from './engine/sim';
 import { isLooping, startLoop, stopLoop } from './view/frame';
+import { fx } from './view/fx';
 import { particleCount } from './view/particles';
 import { etat } from './view/state';
 
 initUI();
 initInput();
+initKeyboard();
 window.addEventListener('resize', resize);
 document.addEventListener('visibilitychange', () => {
   Snd.setHidden(document.hidden);
@@ -43,6 +46,9 @@ window.__kl = {
   get looping() { return isLooping(); },
   get particles() { return particleCount(); },
   get DPR() { return etat.DPR; },
+  get kb() { return etat.kb; },
+  get trayCounts() { return (etat.puzzle?.tray ?? []).map(t => t.n); },
+  get fx() { return fx.reduced; },
   startLevel, LEVELS, trace, isWin,
 };
 window.__trayKeys = () => (etat.puzzle?.tray ?? []).map(t => t.k);

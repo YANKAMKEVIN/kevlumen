@@ -43,7 +43,7 @@ export interface TrayPiece {
   c?: Color;
 }
 
-/** Un niveau (données générées par outils/gen.js). */
+/** Un niveau (données fabriquées par outils/gen.ts et outils/build.ts). */
 export interface Level {
   w: number;
   h: number;

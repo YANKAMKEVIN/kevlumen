@@ -10,7 +10,8 @@
 
 </head>
 <body>
-<canvas id="c"></canvas>
+<canvas id="c" tabindex="-1" role="application" aria-label="Plateau. Flèches : se déplacer. 1 à 9 : prendre une pièce. Entrée : poser ou tourner. Suppr : reprendre. H : indice. R : recommencer. Ctrl+Z : annuler."></canvas>
+<div id="sr" class="sr" aria-live="polite" aria-atomic="true"></div>
 
 <div class="hud" id="hud" style="display:none">
   <button class="ib" id="bMenu" title="Niveaux" aria-label="Niveaux"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg></button>
@@ -30,7 +31,8 @@
   <button class="btn main" id="bPlay">Jouer</button>
   <button class="btn" id="bLevels">Niveaux</button>
   <button class="btn" id="bHelp">Comment jouer</button>
-  <div class="small">Souris ou tactile · casque conseillé</div>
+  <button class="chip" id="bFx" role="switch" aria-checked="false">Effets réduits : <b id="fxState">non</b></button>
+  <div class="small">Souris, tactile ou clavier · casque conseillé</div>
   <div class="small ver" id="ver"></div>
 </div>
 
@@ -41,7 +43,7 @@
   <div id="chaps" style="width:100%;display:flex;flex-direction:column;align-items:center;padding-bottom:40px"></div>
 </div>
 
-<div class="scr hide" id="win">
+<div class="scr hide" id="win" role="dialog" aria-labelledby="winT">
   <h2 id="winT">Lumière rétablie</h2>
   <div class="stars" id="winS"><i>★</i><i>★</i><i>★</i></div>
   <div class="info" id="winI"></div>
@@ -49,9 +51,9 @@
   <button class="btn" id="bWinMenu">Niveaux</button>
 </div>
 
-<div class="scr hide" id="help">
-  <div class="card">
-    <h2>Comment jouer</h2>
+<div class="scr hide" id="help" role="dialog" aria-labelledby="helpT">
+  <div class="card" id="helpCard" tabindex="-1">
+    <h2 id="helpT">Comment jouer</h2>
     <div class="row"><canvas data-p="src"></canvas><div><b>Source</b> — émet un rayon de lumière colorée.</div></div>
     <div class="row"><canvas data-p="crys"></canvas><div><b>Cristal</b> — s’illumine quand il reçoit <i>exactement</i> sa couleur. Les couleurs s’additionnent : rouge + vert = jaune, rouge + bleu = magenta, vert + bleu = cyan, les trois = blanc.</div></div>
     <div class="row"><canvas data-p="mir"></canvas><div><b>Miroir</b> — renvoie la lumière à angle droit. Touche-le pour le faire pivoter.</div></div>
@@ -60,6 +62,8 @@
     <div class="row"><canvas data-p="flt"></canvas><div><b>Filtre</b> — ne laisse passer que sa couleur.</div></div>
     <div class="row"><canvas data-p="dark"></canvas><div><b>Cristal d’ombre</b> — doit rester dans le noir.</div></div>
     <div class="row" style="border-top:1px solid rgba(255,255,255,.06)"><div>Fais glisser les pièces depuis la réserve vers le plateau. Touche une pièce posée pour la tourner, fais-la glisser hors du plateau pour la reprendre.</div></div>
+    <div class="row"><div><b>Au clavier</b> — flèches pour viser une case, <kbd>1</kbd> à <kbd>9</kbd> pour prendre une pièce de la réserve, <kbd>Entrée</kbd> pour la poser ou tourner la pièce visée, <kbd>Suppr</kbd> pour la reprendre, <kbd>H</kbd> indice, <kbd>R</kbd> recommencer, <kbd>Ctrl</kbd>+<kbd>Z</kbd> annuler, <kbd>Échap</kbd> pour lâcher ou fermer.</div></div>
+    <div class="row"><div>Ta partie est gardée : quitte un niveau quand tu veux, tu le retrouveras où tu l’as laissé.</div></div>
     <button class="btn main" id="bHelpOk">Compris</button>
   </div>
 </div>

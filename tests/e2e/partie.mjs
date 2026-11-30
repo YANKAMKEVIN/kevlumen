@@ -4,22 +4,16 @@
 // sauvegarde abîmée mise de côté. Puis 3 niveaux au doigt sur iPhone SE.
 // Lancer : npm run partie
 import { chromium, devices } from 'playwright';
-import { spawn } from 'node:child_process';
-import { createServer, connect } from 'node:net';
 import { mkdirSync } from 'node:fs';
+import { startServer } from './serveur.mjs';
 
-const PORT = await new Promise(res => { const s = createServer().listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); });
 // servi sous /kevlumen/ comme sur GitHub Pages : vérifie que les chemins relatifs du build tiennent
-const URL = `http://127.0.0.1:${PORT}/kevlumen/index.html`;
+const server = await startServer();
+const URL = server.url;
 const OUT = process.env.SMOKE_SHOTS || 'test-results';
 const KEY = 'kevlumen.sauvegarde';
 mkdirSync(OUT, { recursive: true });
-const server = spawn(process.execPath, ['tools/serve.mjs', 'dist'], { stdio: 'ignore', env: { ...process.env, PORT: String(PORT), BASE_PATH: '/kevlumen/' } });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-for (let i = 0; i < 100; i++) {
-  const ok = await new Promise(res => { const c = connect(PORT, '127.0.0.1', () => { c.end(); res(true); }); c.on('error', () => res(false)); });
-  if (ok) break; await sleep(100);
-}
 const fails = [];
 const check = (ok, msg) => { console.log(`${ok ? 'OK   ' : 'ÉCHEC'} ${msg}`); if (!ok) fails.push(msg); };
 
@@ -83,7 +77,7 @@ try {
   }
   check(ratés.length === 0, `30 niveaux résolus au glisser-déposer, 3 étoiles sans indice (${Math.round((Date.now() - t0) / 1000)} s)${ratés.length ? ' ; ratés : ' + ratés.join(', ') : ''}`);
   let d = await save();
-  check(d?.version === 2 && d?.settings?.sound === true, 'sauvegarde écrite, version 2, réglages compris');
+  check(d?.version === 3 && d?.settings?.sound === true && Object.keys(d?.parties || {}).length === 0, 'sauvegarde écrite, version 3, réglages compris, aucune partie en cours après les victoires');
   check(Object.keys(d?.done || {}).length === 30 && d.done[1] === 2 && d.done[0] === 3, 'les 30 niveaux et leurs étoiles sont sauvegardés');
 
   await page.click('#bWinMenu');
@@ -144,6 +138,6 @@ try {
   await ph.screenshot({ path: `${OUT}/partie-4-iphone-se.png` });
   check(r.length === 0, `iPhone SE au doigt : niveaux 1, 13 et 30 résolus${r.length ? ' ; ratés : ' + r.join(', ') : ''}`);
   check(perr.length === 0, 'iPhone SE : aucune erreur');
-} finally { await browser.close(); server.kill(); }
+} finally { await browser.close(); server.stop(); }
 console.log(fails.length ? `\n${fails.length} échec(s).` : '\nPartie complète réussie.');
 process.exit(fails.length ? 1 : 0);

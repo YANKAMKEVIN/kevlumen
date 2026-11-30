@@ -8,13 +8,16 @@
  * - l'ancien format (clé 'kevlumen_v1', sans version) est repris une fois puis effacé ;
  * - un stockage absent ou bloqué (navigation privée) ne casse jamais le jeu.
  *
- * Historique : v1 { version, done, snd } ; v2 { version, done, settings: { sound } }.
+ * Historique : v1 { version, done, snd } ; v2 { version, done, settings: { sound } } ;
+ * v3 { version, done, settings: { sound, reducedFx }, parties } (réglage « effets réduits » et
+ * partie en cours de chaque niveau). Une partie en cours illisible est écartée seule : la
+ * progression et les réglages sont gardés.
  */
 
 export const KEY = 'kevlumen.sauvegarde';
 export const BROKEN_KEY = KEY + '.abimee';
 export const LEGACY_KEY = 'kevlumen_v1';
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 export const NB_NIVEAUX = 30;
 
 /** Ce que la progression a besoin de connaître : numéro de niveau (0..29) -> meilleures étoiles (1..3). */
@@ -25,11 +28,27 @@ export interface Progress {
 export interface Settings {
   /** Son et musique. */
   sound: boolean;
+  /** Effets réduits (moins de particules et d'animations) ; null : suivre le réglage du système. */
+  reducedFx: boolean | null;
+}
+
+/**
+ * Partie en cours d'un niveau : pièces posées depuis la réserve [case, clé de réserve, orientation],
+ * orientation des pièces fixes orientables [case, orientation], coups joués, indices utilisés.
+ * L'historique d'annulation n'est pas gardé.
+ */
+export interface PartieSave {
+  placed: [number, string, number][];
+  rot: [number, number][];
+  moves: number;
+  hints: number;
 }
 
 export interface SaveData extends Progress {
   version: number;
   settings: Settings;
+  /** Numéro de niveau (0..29) -> partie en cours (absente si le niveau est neuf ou fini). */
+  parties: Record<string, PartieSave>;
 }
 
 /** Sous-ensemble de Storage utilisé (localStorage, ou un faux en test). */
@@ -40,7 +59,7 @@ export interface KVStore {
 }
 
 export function defaults(): SaveData {
-  return { version: SAVE_VERSION, done: {}, settings: { sound: true } };
+  return { version: SAVE_VERSION, done: {}, settings: { sound: true, reducedFx: null }, parties: {} };
 }
 
 const intIn = (v: unknown, lo: number, hi: number): v is number =>
@@ -56,7 +75,30 @@ export const MIGRATIONS: Record<number, (d: Raw) => Raw> = {
     const { snd, ...rest } = d;
     return { ...rest, version: 2, settings: { sound: typeof snd === 'boolean' ? snd : true } };
   },
+  2: d => ({ ...d, version: 3, settings: { ...(isObj(d.settings) ? d.settings : {}), reducedFx: null }, parties: {} }),
 };
+
+/** Plus grande case possible (plateaux de 9 x 9 au plus ; marge large). */
+const MAX_CELL_INDEX = 255;
+const PIECE_KEY = /^(mir|spl|pri|flt[1-7])$/;
+const isTuple = (v: unknown, n: number): v is unknown[] => Array.isArray(v) && v.length === n;
+
+/** Forme d'une partie en cours (la cohérence avec le niveau est vérifiée par Puzzle.restore). */
+export function isValidPartie(v: unknown): v is PartieSave {
+  if (!isObj(v) || !Array.isArray(v.placed) || !Array.isArray(v.rot)) return false;
+  if (!intIn(v.moves, 0, 1e6) || !intIn(v.hints, 0, 1e4)) return false;
+  const placedOk = v.placed.every(p => isTuple(p, 3) && intIn(p[0], 0, MAX_CELL_INDEX)
+    && typeof p[1] === 'string' && PIECE_KEY.test(p[1]) && intIn(p[2], 0, 3));
+  return placedOk && v.rot.every(r => isTuple(r, 2) && intIn(r[0], 0, MAX_CELL_INDEX) && intIn(r[1], 0, 3));
+}
+
+/** Écarte les parties en cours illisibles (sans toucher au reste de la sauvegarde). */
+function dropBadParties(d: Raw): Raw {
+  const src = isObj(d.parties) ? d.parties : {};
+  const parties: Record<string, PartieSave> = {};
+  for (const [k, v] of Object.entries(src)) if (validLevelKey(k) && isValidPartie(v)) parties[k] = v;
+  return { ...d, parties };
+}
 
 /** Amène une sauvegarde d'une version antérieure à SAVE_VERSION ; null si inconnue ou trop récente. */
 export function migrate(d: unknown): Raw | null {
@@ -75,7 +117,10 @@ export function migrate(d: unknown): Raw | null {
 export function isValid(d: unknown): d is SaveData {
   if (!isObj(d) || d.version !== SAVE_VERSION) return false;
   if (!isObj(d.settings) || typeof d.settings.sound !== 'boolean') return false;
-  if (!isObj(d.done)) return false;
+  const fx = d.settings.reducedFx;
+  if (fx !== null && typeof fx !== 'boolean') return false;
+  if (!isObj(d.done) || !isObj(d.parties)) return false;
+  for (const [k, v] of Object.entries(d.parties)) if (!validLevelKey(k) || !isValidPartie(v)) return false;
   for (const [k, v] of Object.entries(d.done)) {
     if (!validLevelKey(k) || !intIn(v, 1, 3)) return false;
   }
@@ -87,7 +132,8 @@ function parseWithVersion(text: string | null): { data: SaveData; from: number }
   if (text == null) return null;
   let raw: unknown;
   try { raw = JSON.parse(text); } catch { return null; }
-  const d = migrate(raw);
+  const m = migrate(raw);
+  const d = m && dropBadParties(m);
   return isValid(d) ? { data: d, from: (raw as Raw).version as number } : null;
 }
 

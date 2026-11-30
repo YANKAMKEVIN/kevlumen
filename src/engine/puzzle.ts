@@ -4,6 +4,7 @@
  * événements (onEvent) pour jouer un son ou animer une pièce.
  */
 import { incomingDir, isWin, trace } from './sim';
+import type { PartieSave } from './save';
 import type { Cell, Grid, Hint, Level, Trace, TrayPiece, TraySlot } from './types';
 
 /** Taille maximale de l'historique d'annulation. */
@@ -219,6 +220,50 @@ export class Puzzle {
       if (g && !g.fixed && !L.sol.some(s => this.idx(s.x, s.y) === i)) return { i, remove: true };
     }
     return null;
+  }
+
+  /**
+   * Partie en cours à sauvegarder, ou null si le niveau est comme neuf (rien posé, rien tourné,
+   * aucun coup, aucun indice). Une partie gagnée n'est pas gardée.
+   */
+  toSave(): PartieSave | null {
+    if (this.won) return null;
+    const start = startGrid(this.level);
+    const placed: [number, string, number][] = [], rot: [number, number][] = [];
+    this.grid.forEach((g, i) => {
+      if (!g) return;
+      if (!g.fixed) placed.push([i, pieceKey({ t: g.t, c: g.c }), g.o ?? 0]);
+      else if (g.rot && (g.o ?? 0) !== (start[i]?.o ?? 0)) rot.push([i, g.o ?? 0]);
+    });
+    if (!placed.length && !rot.length && !this.moves && !this.hintsUsed) return null;
+    return { placed, rot, moves: this.moves, hints: this.hintsUsed };
+  }
+
+  /**
+   * Reprend une partie sauvegardée. Tout est vérifié contre le niveau (case libre au départ,
+   * pièce présente dans la réserve, orientation possible, pièce fixe orientable) : au moindre
+   * écart, le niveau reste neuf et la réponse est false. L'historique d'annulation repart de zéro.
+   */
+  restore(s: PartieSave): boolean {
+    if (this.won) return false;
+    const grid = startGrid(this.level), tray = buildTray(this.level.tray);
+    for (const [i, k, o] of s.placed) {
+      const slot = tray.find(t => t.k === k);
+      if (i < 0 || i >= grid.length || grid[i] || !slot || slot.n <= 0 || o >= orientations(slot.t)) return false;
+      slot.n--;
+      const g: Cell = { t: slot.t, o };
+      if (slot.c !== undefined) g.c = slot.c;
+      grid[i] = g;
+    }
+    for (const [i, o] of s.rot) {
+      const g = grid[i];
+      if (!g || !g.fixed || !g.rot || o >= orientations(g.t)) return false;
+      g.o = o;
+    }
+    this.grid = grid; this.tray = tray; this.hist = [];
+    this.moves = s.moves; this.hintsUsed = s.hints;
+    this.recompute();
+    return true;
   }
 
   /** Montre un indice et le compte (chaque indice coûte une étoile). */

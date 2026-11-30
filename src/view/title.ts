@@ -1,12 +1,13 @@
 /** Rayons décoratifs de l'écran titre : des traits de lumière qui se dessinent et s'effacent. */
 import { rgba } from './color';
+import { fx } from './fx';
 
 interface TitleBeam { pts: [number, number][]; c: number; t: number; life: number; seg: number[] }
 const beams: TitleBeam[] = [];
 const PASSES: [number, number][] = [[26, .03], [12, .07], [5, .18], [1.6, .6]];
 
 export function drawTitleBeams(ctx: CanvasRenderingContext2D, dt: number, vw: number, vh: number): void {
-  if (beams.length < 5 && Math.random() < dt * 1.2) {
+  if (!fx.reduced && beams.length < 5 && Math.random() < dt * 1.2) {
     const c = [1, 2, 4, 3, 5, 6, 7][(Math.random() * 7) | 0];
     const pts: [number, number][] = [];
     let x = Math.random() < .5 ? -.05 : 1.05, y = Math.random(), d = x < 0 ? 0 : 2;

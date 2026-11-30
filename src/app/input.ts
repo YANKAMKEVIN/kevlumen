@@ -1,4 +1,4 @@
-/** Glisser-déposer à la souris ou au doigt, touchers pour tourner, raccourcis clavier. */
+/** Glisser-déposer à la souris ou au doigt, touchers pour tourner (le clavier : keyboard.ts). */
 import { trace } from '../engine/sim';
 import { cv } from '../view/canvas';
 import { burstAt } from '../view/frame';
@@ -6,7 +6,7 @@ import { cellAt, slotAt } from '../view/layout';
 import { etat, showTrace, type Drag } from '../view/state';
 import { Snd } from './audio';
 import { $ } from './dom';
-import { resetLevel, undo } from './game';
+import { hideCursor } from './keyboard';
 
 /** Distance (px) au-delà de laquelle un appui devient un glisser. */
 export const DRAG_THRESHOLD = 9;
@@ -26,6 +26,7 @@ function onDown(e: PointerEvent): void {
   Snd.init();
   const p = etat.puzzle;
   if (etat.mode !== 'play' || !p || p.won) return;
+  hideCursor();
   if (etat.pid !== null && etat.drag && etat.drag.active) return;
   etat.pid = e.pointerId; etat.drag = null;
   try { cv.setPointerCapture(e.pointerId); } catch { /* pointeur déjà relâché */ }
@@ -100,12 +101,6 @@ function onUp(e: PointerEvent): void {
   showTrace(p.trace);
 }
 
-function onKey(e: KeyboardEvent): void {
-  if (etat.mode !== 'play') return;
-  if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); undo(); }
-  if (e.key === 'r' && !e.ctrlKey && !e.metaKey) resetLevel();
-}
-
 /** Branche les gestes ; appelé une fois au démarrage. */
 export function initInput(): void {
   cv.addEventListener('pointerdown', onDown);
@@ -114,5 +109,4 @@ export function initInput(): void {
   cv.addEventListener('pointercancel', onUp);
   // un appui long ne doit pas ouvrir le menu contextuel (téléphones) pendant qu'on tient une pièce
   cv.addEventListener('contextmenu', e => e.preventDefault());
-  window.addEventListener('keydown', onKey);
 }

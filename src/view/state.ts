@@ -49,6 +49,17 @@ export const etat = {
   wonT: 0,
   /** Temps écoulé (s). */
   T: 0,
+  /**
+   * Jeu au clavier : curseur sur le plateau (on : affiché), case visée, pile de la réserve
+   * choisie (-1 : aucune). Le curseur disparaît dès qu'on joue à la souris ou au doigt.
+   */
+  kb: { on: false, cell: -1, held: -1 },
+  /** Orientation de la pièce choisie au clavier (un prisme se tourne vers le rayon). */
+  kbO: 0,
+  /** Le niveau affiché a repris une partie sauvegardée (message dans la bulle d'aide). */
+  resumed: false,
+  /** Présentation du niveau pour les lecteurs d'écran, lue avec la première case visée. */
+  intro: '',
   lastOkSet: new Set<number>(),
   lastDarkSet: new Set<number>(),
   crysOrder: 0,

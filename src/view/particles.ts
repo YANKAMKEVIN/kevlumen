@@ -4,6 +4,7 @@
  * pendant l'image, et les particules mortes sont recyclées (pas d'allocation par image).
  */
 import { TAU, rgba } from './color';
+import { burstCount, fx } from './fx';
 
 interface Particle { x: number; y: number; vx: number; vy: number; life: number; max: number; c: number; r: number }
 interface Mote { x: number; y: number; v: number; r: number; p: number; c: number }
@@ -43,7 +44,8 @@ export function glowSprite(c: number, core: number, mid: number, at: number): HT
 
 /** Fait jaillir n éclats de couleur c depuis (x, y). */
 export function burst(x: number, y: number, c: number, n: number, sp = 1): void {
-  for (let k = 0; k < n; k++) {
+  const count = burstCount(n);
+  for (let k = 0; k < count; k++) {
     const a = Math.random() * TAU, v = (20 + Math.random() * 90) * sp;
     spawn(x, y, Math.cos(a) * v, Math.sin(a) * v, .6 + Math.random() * .8, c, 1 + Math.random() * 2.2);
   }
@@ -76,6 +78,7 @@ export function drawParticles(ctx: CanvasRenderingContext2D, dt: number): void {
 
 /** Poussières qui montent doucement dans tout l'écran. */
 export function drawMotes(ctx: CanvasRenderingContext2D, dt: number, t: number, vw: number, vh: number): void {
+  if (fx.reduced) return;
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   for (const m of motes) {
     m.y -= m.v * dt; m.x += Math.sin(t * .3 + m.p) * .0004;

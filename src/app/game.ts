@@ -18,7 +18,9 @@ export const uiHooks = {
 /** Texte d'aide du niveau, adapté à la place de la réserve. */
 export function hintText(): string {
   const p = etat.puzzle;
-  return p ? hintFor(p.level.hint || '', etat.VW, etat.VH) : '';
+  if (!p) return '';
+  const hint = hintFor(p.level.hint || '', etat.VW, etat.VH);
+  return etat.resumed ? `Partie reprise là où tu l’avais laissée.${hint ? ' ' + hint : ''}` : hint;
 }
 
 /** Recalcule la mise en page du plateau (après un chargement ou un redimensionnement). */
@@ -48,15 +50,42 @@ export function resize(): void {
 
 function clearTransient(): void {
   etat.hint = null; etat.drag = null; etat.pid = null; etat.hoverCell = -1; etat.tr = null;
+  etat.kb.held = -1; etat.resumed = false;
+}
+
+/** Nouveau niveau : le curseur du clavier repart du centre (il réapparaît avec le focus). */
+function resetCursor(): void {
+  etat.kb.on = false; etat.kb.cell = -1;
+}
+
+/**
+ * Lâche la pièce tenue (glisser ou pièce choisie au clavier). Appelé quand l'état du plateau
+ * change sous la main : annuler pendant un glisser (Ctrl+Z, ou bouton touché d'un autre doigt)
+ * remet déjà la pièce à sa place ; la garder en main la dupliquait au moment de la poser.
+ */
+export function dropHeld(): void {
+  etat.drag = null; etat.pid = null; etat.hoverCell = -1; etat.kb.held = -1;
+}
+
+/** Garde la partie en cours du niveau (ou l'efface s'il est comme neuf) dans la sauvegarde. */
+export function savePartie(p: Puzzle): void {
+  const s = p.toSave();
+  const k = String(p.index);
+  if (s) save.parties[k] = s;
+  else if (save.parties[k]) delete save.parties[k];
+  else return;
+  persist();
 }
 
 function onPuzzleEvent(e: PuzzleEvent, p: Puzzle): void {
   if (p !== etat.puzzle) return; // chargement initial : géré par loadLevel
   switch (e.type) {
     case 'load':
-      clearTransient(); uiHooks.levelLoaded(p); showTrace(p.trace, true); break;
+      clearTransient(); uiHooks.levelLoaded(p); showTrace(p.trace, true); savePartie(p); break;
     case 'rotate':
-      Snd.rotate(); etat.hint = null; showTrace(p.trace); break;
+      Snd.rotate(); etat.hint = null; showTrace(p.trace); savePartie(p); break;
+    case 'place': case 'return':
+      savePartie(p); break;
     case 'bump': {
       const g = p.grid[e.i];
       if (g) bump(g);
@@ -64,16 +93,21 @@ function onPuzzleEvent(e: PuzzleEvent, p: Puzzle): void {
     }
     case 'undo':
       for (const i of e.restored) { const g = p.grid[i]; if (g) popIn(g, 1); }
-      Snd.back(); etat.hint = null; showTrace(p.trace); break;
+      dropHeld(); Snd.back(); etat.hint = null; showTrace(p.trace); savePartie(p); break;
     default: break;
   }
 }
 
-/** Charge le niveau i. */
+/** Charge le niveau i, et reprend sa partie en cours s'il y en a une. */
 export function loadLevel(i: number): Puzzle {
   etat.li = i;
-  clearTransient();
+  clearTransient(); resetCursor();
   const p = new Puzzle(LEVELS[i], i, onPuzzleEvent);
+  const saved = save.parties[String(i)];
+  if (saved) {
+    if (p.restore(saved)) etat.resumed = true;
+    else { delete save.parties[String(i)]; persist(); }
+  }
   etat.puzzle = p;
   uiHooks.levelLoaded(p);
   showTrace(p.trace, true);
@@ -104,6 +138,7 @@ export function showHint(): void {
   p.useHint();
   etat.hint = { ...h, t0: etat.T };
   Snd.hint();
+  savePartie(p);
 }
 
 /** Enregistre la victoire du niveau en cours ; renvoie les étoiles gagnées. */
@@ -111,6 +146,7 @@ export function recordCurrentWin(): number {
   const p = etat.puzzle;
   if (!p) return 0;
   const st = recordWin(save, p.index, p.hintsUsed);
+  delete save.parties[String(p.index)];
   persist();
   return st;
 }
