@@ -25,7 +25,10 @@
     "mobile:apk": "npm run mobile:sync && cd android && ./gradlew --no-daemon assembleRelease",
     "mobile:test": "node tests/e2e/android.mjs",
     "mobile:ios": "npm run build && node mobile/check-dist.mjs && cap sync ios && node mobile/ios.mjs",
-    "mobile:icones-ios": "node mobile/icones-ios.mjs"
+    "mobile:icones-ios": "node mobile/icones-ios.mjs",
+    "natif:fixtures": "vite-node natif/outils/ecrire-fixtures.ts",
+    "natif:niveaux": "vite-node natif/outils/ecrire-niveaux.ts",
+    "natif:sons": "vite-node natif/outils/sons.ts"
   },
   "devDependencies": {
     "@capacitor/cli": "8.6.3",
@@ -33,6 +36,7 @@
     "@fontsource/outfit": "5.2.8",
     "@types/node": "22.18.0",
     "@vitest/coverage-v8": "3.2.4",
+    "node-web-audio-api": "^1.0.4",
     "playwright": "1.63.0",
     "sharp": "0.35.5",
     "typescript": "5.8.3",

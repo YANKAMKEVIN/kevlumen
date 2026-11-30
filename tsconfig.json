@@ -15,5 +15,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "tests/unit", "outils", "vite.config.ts"]
+  "include": ["src", "tests/unit", "outils", "natif/outils", "vite.config.ts"]
 }

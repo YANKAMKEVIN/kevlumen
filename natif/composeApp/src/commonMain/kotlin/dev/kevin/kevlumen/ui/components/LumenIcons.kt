@@ -1,0 +1,67 @@
+package dev.kevin.kevlumen.ui.components
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.addPathNodes
+import androidx.compose.ui.unit.dp
+
+/** Icônes au trait du jeu web (index.html), sans dépendance. */
+object LumenIcons {
+    val Levels: ImageVector by lazy {
+        stroke(
+            "niveaux",
+            "M5.5 4h3A1.5 1.5 0 0110 5.5v3A1.5 1.5 0 018.5 10h-3A1.5 1.5 0 014 8.5v-3A1.5 1.5 0 015.5 4z",
+            "M15.5 4h3A1.5 1.5 0 0120 5.5v3A1.5 1.5 0 0118.5 10h-3A1.5 1.5 0 0114 8.5v-3A1.5 1.5 0 0115.5 4z",
+            "M5.5 14h3A1.5 1.5 0 0110 15.5v3A1.5 1.5 0 018.5 20h-3A1.5 1.5 0 014 18.5v-3A1.5 1.5 0 015.5 14z",
+            "M15.5 14h3A1.5 1.5 0 0120 15.5v3A1.5 1.5 0 0118.5 20h-3A1.5 1.5 0 0114 18.5v-3A1.5 1.5 0 0115.5 14z",
+        )
+    }
+    val Undo: ImageVector by lazy { stroke("annuler", "M9 14L4 9l5-5", "M4 9h10.5a5.5 5.5 0 010 11H11") }
+    val Restart: ImageVector by lazy { stroke("recommencer", "M3 12a9 9 0 1 0 3-6.7L3 8", "M3 3v5h5") }
+    val Hint: ImageVector by lazy {
+        stroke("indice", "M9 18h6M10 21h4", "M12 3a6 6 0 00-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0012 3z")
+    }
+    val SoundOn: ImageVector by lazy { stroke("son", "M11 5L6 9H3v6h3l5 4z", "M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13") }
+    val SoundOff: ImageVector by lazy { stroke("muet", "M11 5L6 9H3v6h3l5 4z", "M22 9l-6 6M16 9l6 6") }
+    val Back: ImageVector by lazy { stroke("retour", "M15 18l-6-6 6-6") }
+    val Lock: ImageVector by lazy {
+        stroke("verrou", "M7 11h10a2 2 0 012 2v6a2 2 0 01-2 2H7a2 2 0 01-2-2v-6a2 2 0 012-2z", "M8 11V8a4 4 0 018 0v3")
+    }
+    val Settings: ImageVector by lazy {
+        stroke(
+            "reglages",
+            "M4 7h10M18 7h2M4 17h4M12 17h8",
+            "M16 5a2 2 0 110 4 2 2 0 010-4zM10 15a2 2 0 110 4 2 2 0 010-4z",
+        )
+    }
+
+    /** Étoile pleine (couleur donnée par la teinte de l'icône). */
+    val Star: ImageVector by lazy {
+        ImageVector
+            .Builder("etoile", 24.dp, 24.dp, 24f, 24f)
+            .addPath(
+                pathData = addPathNodes("M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"),
+                fill = SolidColor(Color.White),
+            ).build()
+    }
+
+    private fun stroke(
+        name: String,
+        vararg paths: String,
+    ): ImageVector {
+        val b = ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f)
+        paths.forEach {
+            b.addPath(
+                pathData = addPathNodes(it),
+                stroke = SolidColor(Color.White),
+                strokeLineWidth = 1.8f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            )
+        }
+        return b.build()
+    }
+}

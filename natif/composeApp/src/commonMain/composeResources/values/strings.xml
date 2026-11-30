@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Titre -->
+    <string name="app_name">KevLumen</string>
+    <string name="tagline">Guide la lumière jusqu’aux cristaux</string>
+    <string name="play">Jouer</string>
+    <string name="resume">Continuer</string>
+    <string name="levels">Niveaux</string>
+    <string name="how_to_play">Comment jouer</string>
+    <string name="settings">Réglages</string>
+    <string name="title_footer">Casque conseillé</string>
+    <string name="version">v%1$s</string>
+    <string name="back">Retour</string>
+
+    <!-- Niveaux -->
+    <string name="levels_progress">%1$d / %2$d niveaux · %3$d ★</string>
+    <string name="chapter_title">%1$s. %2$s</string>
+    <string name="chapter_info">%1$d–%2$d · %3$d/%4$d ★</string>
+    <string name="chapter_a11y">Chapitre %1$s, %2$s, %3$d étoiles sur %4$d</string>
+    <string name="level_locked">Niveau %1$d, verrouillé</string>
+    <string name="level_open">Niveau %1$d, %2$s</string>
+    <plurals name="level_stars">
+        <item quantity="one">, %1$d étoile</item>
+        <item quantity="other">, %1$d étoiles</item>
+    </plurals>
+    <string name="level_in_progress">, partie en cours</string>
+    <string name="level_next">, à jouer</string>
+
+    <!-- Partie -->
+    <string name="level_number">Niveau %1$d</string>
+    <string name="undo">Annuler</string>
+    <string name="restart">Recommencer</string>
+    <string name="hint">Indice</string>
+    <string name="sound">Son</string>
+    <string name="state_on">activé</string>
+    <string name="state_off">désactivé</string>
+    <string name="resumed">Partie reprise là où tu l’avais laissée.</string>
+    <string name="board">Plateau de %1$d colonnes sur %2$d lignes</string>
+    <string name="tray">Réserve</string>
+    <string name="tray_empty">Réserve vide</string>
+
+    <!-- Victoire -->
+    <string name="win_0">Lumière rétablie</string>
+    <string name="win_1">Magnifique</string>
+    <string name="win_2">Tout s’illumine</string>
+    <string name="win_3">Parfait</string>
+    <string name="win_4">Éblouissant</string>
+    <string name="win_last">Lumière éternelle</string>
+    <plurals name="win_moves">
+        <item quantity="one">Niveau %1$d · %2$d coup</item>
+        <item quantity="other">Niveau %1$d · %2$d coups</item>
+    </plurals>
+    <plurals name="win_hints">
+        <item quantity="one"> · %1$d indice</item>
+        <item quantity="other"> · %1$d indices</item>
+    </plurals>
+    <string name="win_end">— tu as terminé KevLumen !</string>
+    <plurals name="win_stars">
+        <item quantity="one">%1$d étoile sur 3</item>
+        <item quantity="other">%1$d étoiles sur 3</item>
+    </plurals>
+    <string name="next_level">Niveau suivant</string>
+
+    <!-- Aide -->
+    <string name="help_src_name">Source</string>
+    <string name="help_src">émet un rayon de lumière colorée.</string>
+    <string name="help_crys_name">Cristal</string>
+    <string name="help_crys">s’illumine quand il reçoit exactement sa couleur. Les couleurs s’additionnent : rouge + vert = jaune, rouge + bleu = magenta, vert + bleu = cyan, les trois = blanc.</string>
+    <string name="help_mir_name">Miroir</string>
+    <string name="help_mir">renvoie la lumière à angle droit. Touche-le pour le faire pivoter.</string>
+    <string name="help_spl_name">Séparateur</string>
+    <string name="help_spl">laisse passer le rayon et le reflète en même temps.</string>
+    <string name="help_pri_name">Prisme</string>
+    <string name="help_pri">décompose la lumière : le rouge part à gauche, le vert tout droit, le bleu à droite. Il n’accepte la lumière que par l’arrière.</string>
+    <string name="help_flt_name">Filtre</string>
+    <string name="help_flt">ne laisse passer que sa couleur.</string>
+    <string name="help_dark_name">Cristal d’ombre</string>
+    <string name="help_dark">doit rester dans le noir.</string>
+    <string name="help_drag">Fais glisser les pièces depuis la réserve vers le plateau. Touche une pièce posée pour la tourner, fais-la glisser hors du plateau pour la reprendre.</string>
+    <string name="help_tap">Tu peux aussi toucher une pièce de la réserve, puis une case libre pour l’y poser.</string>
+    <string name="help_save">Ta partie est gardée : quitte un niveau quand tu veux, tu le retrouveras où tu l’as laissé.</string>
+    <string name="help_ok">Compris</string>
+
+    <!-- Réglages -->
+    <string name="music">Musique</string>
+    <string name="sfx">Effets sonores</string>
+    <string name="haptics">Vibrations</string>
+    <string name="reduced_fx">Effets réduits</string>
+    <string name="reduced_fx_info">Moins d’éclats et d’animations ; le jeu ne change pas.</string>
+    <string name="reduced_fx_system">Suit le réglage du système</string>
+    <string name="follow_system">Suivre le système</string>
+    <string name="percent">%1$d %</string>
+    <string name="reset_progress">Effacer la progression</string>
+    <string name="reset_question">Effacer vraiment ? Les niveaux réussis et les parties en cours seront perdus.</string>
+    <string name="reset_confirm">Effacer</string>
+    <string name="cancel">Annuler</string>
+    <string name="reset_done">Progression effacée.</string>
+
+    <!-- Description du plateau (lecteurs d'écran) -->
+    <string-array name="color_masc">
+        <item></item>
+        <item>rouge</item>
+        <item>vert</item>
+        <item>jaune</item>
+        <item>bleu</item>
+        <item>magenta</item>
+        <item>cyan</item>
+        <item>blanc</item>
+    </string-array>
+    <string-array name="color_fem">
+        <item></item>
+        <item>rouge</item>
+        <item>verte</item>
+        <item>jaune</item>
+        <item>bleue</item>
+        <item>magenta</item>
+        <item>cyan</item>
+        <item>blanche</item>
+    </string-array>
+    <string-array name="from_dir">
+        <item>de la gauche</item>
+        <item>du haut</item>
+        <item>de la droite</item>
+        <item>du bas</item>
+    </string-array>
+    <string-array name="toward_dir">
+        <item>vers la droite</item>
+        <item>vers le bas</item>
+        <item>vers la gauche</item>
+        <item>vers le haut</item>
+    </string-array>
+    <string name="piece_src">source %1$s</string>
+    <string name="piece_crys">cristal %1$s</string>
+    <string name="piece_dark">cristal d’ombre</string>
+    <string name="piece_wall">mur</string>
+    <string name="piece_mir">miroir</string>
+    <string name="piece_spl">séparateur</string>
+    <string name="piece_pri">prisme</string>
+    <string name="piece_flt">filtre %1$s</string>
+    <string name="tilt_slash">penché vers la droite</string>
+    <string name="tilt_backslash">penché vers la gauche</string>
+    <string name="prism_from">reçoit la lumière %1$s</string>
+    <string name="source_toward">éclaire %1$s</string>
+    <string name="crystal_on">allumé</string>
+    <string name="crystal_off">éteint</string>
+    <string name="dark_hit">éclairé, il doit rester dans le noir</string>
+    <string name="dark_ok">dans le noir</string>
+    <string name="fixed_rotatable">fixe, peut tourner</string>
+    <string name="movable">mobile</string>
+    <string name="cell_pos">colonne %1$d, ligne %2$d</string>
+    <string name="cell_empty">%1$s : case vide</string>
+    <string name="cell_piece">%1$s : %2$s</string>
+    <string name="hint_here">indice : %1$s ici</string>
+    <string name="hint_remove">indice : retirer cette pièce</string>
+    <plurals name="slot_left">
+        <item quantity="one">%1$s, %2$d restant</item>
+        <item quantity="other">%1$s, %2$d restants</item>
+    </plurals>
+    <string name="slot_selected">choisi</string>
+    <string name="action_rotate">Tourner</string>
+    <string name="action_place">Poser ici</string>
+    <string name="action_take">Reprendre</string>
+    <string name="action_choose">Choisir</string>
+</resources>
