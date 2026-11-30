@@ -26,7 +26,8 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run typecheck
-      - run: npm test
+      - name: Tests unitaires avec couverture (seuils bloquants)
+        run: npm run coverage
       - run: npm run build
       - uses: actions/upload-artifact@v4
         with:
@@ -35,7 +36,7 @@ jobs:
           retention-days: 7
 
   navigateur:
-    name: Fumée (ordinateur, iPhone SE, Pixel 7) et partie complète (Playwright)
+    name: Fumée (ordinateur, iPhone SE, Pixel 7), partie complète, clavier et accessibilité (Playwright)
     needs: verif
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -53,6 +54,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run smoke
       - run: npm run partie
+      - run: npm run clavier
       - name: Captures
         if: always()
         uses: actions/upload-artifact@v4
