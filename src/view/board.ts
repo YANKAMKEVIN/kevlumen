@@ -41,7 +41,11 @@ export function crystalStates(p: Puzzle, tr: Trace, reveal: number): Map<number,
   return states;
 }
 
-export function drawTray(ctx: CanvasRenderingContext2D, lay: Layout, tray: TraySlot[], t: number): void {
+/**
+ * Réserve. Au clavier (keys) : chaque pile porte son numéro de touche, et la pile choisie
+ * (held) est entourée.
+ */
+export function drawTray(ctx: CanvasRenderingContext2D, lay: Layout, tray: TraySlot[], t: number, held = -1, keys = false): void {
   if (!tray.length || !lay.slots.length) return;
   ctx.save();
   const s0 = lay.slots[0], sl = lay.slots[lay.slots.length - 1], padd = 14;
@@ -57,12 +61,33 @@ export function drawTray(ctx: CanvasRenderingContext2D, lay: Layout, tray: TrayS
     ctx.globalAlpha = tp.n ? 1 : .22;
     drawPiece(ctx, { t: tp.t, o: 0, c: tp.c, a: angFor({ t: tp.t, o: 0 }) }, s.x, s.y, s.s * .92, {}, t);
     ctx.globalAlpha = 1;
+    if (s.i === held) {
+      rr(ctx, s.x - s.s / 2 - 4, s.y - s.s / 2 - 4, s.s + 8, s.s + 8, 19);
+      ctx.strokeStyle = KB_COLOR; ctx.lineWidth = 2.5; ctx.stroke(); ctx.lineWidth = 1;
+    }
+    if (keys && s.i < 9) {
+      ctx.fillStyle = 'rgba(185,168,255,.9)'; ctx.fillText(String(s.i + 1), s.x - s.s / 2 + 10, s.y + s.s / 2 - 9);
+    }
     if (tp.n > 0) {
       const bx = s.x + s.s / 2 - 6, by = s.y - s.s / 2 + 6;
       ctx.fillStyle = '#efeaff'; ctx.beginPath(); ctx.arc(bx, by, 10, 0, TAU); ctx.fill();
       ctx.fillStyle = '#14102a'; ctx.fillText(String(tp.n), bx, by + .5);
     }
   }
+  ctx.restore();
+}
+
+/** Couleur du curseur clavier (accent de l'interface). */
+export const KB_COLOR = '#b9a8ff';
+
+/** Curseur du clavier sur une case : double cadre lumineux qui respire doucement. */
+export function drawCursor(ctx: CanvasRenderingContext2D, x: number, y: number, cs: number, t: number): void {
+  const p = .5 + .5 * Math.sin(t * 4);
+  ctx.save();
+  rr(ctx, x - cs / 2 + 1, y - cs / 2 + 1, cs - 2, cs - 2, cs * .2);
+  ctx.strokeStyle = KB_COLOR; ctx.globalAlpha = .75 + .25 * p; ctx.lineWidth = 3; ctx.stroke();
+  rr(ctx, x - cs / 2 + 5, y - cs / 2 + 5, cs - 10, cs - 10, cs * .16);
+  ctx.strokeStyle = '#ffffff'; ctx.globalAlpha = .35; ctx.lineWidth = 1; ctx.stroke();
   ctx.restore();
 }
 

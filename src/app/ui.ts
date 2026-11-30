@@ -1,14 +1,16 @@
 /** Écrans (titre, niveaux, victoire, aide) et boutons. */
 import { CHAPTERS, LEVELS } from '../engine/levels';
 import { maxUnlocked, nextUnfinished, totals } from '../engine/progress';
+import { cv } from '../view/canvas';
 import { frameHooks } from '../view/frame';
+import { fx } from '../view/fx';
 import { drawPiece } from '../view/pieces';
 import { etat } from '../view/state';
 import { VERSION } from '../version';
 import { Snd } from './audio';
 import { $ } from './dom';
 import { hintText, layout, loadLevel, recordCurrentWin, resetLevel, showHint, uiHooks, undo } from './game';
-import { save } from './store';
+import { persist, save } from './store';
 
 type Screen = 'title' | 'select' | 'win' | 'help';
 const SCREENS: Screen[] = ['title', 'select', 'win', 'help'];
@@ -16,6 +18,17 @@ const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
 const WIN_TITLES = ['Lumière rétablie', 'Magnifique', 'Tout s’illumine', 'Parfait', 'Éblouissant'];
 /** Délai entre la victoire et l'écran de victoire (on laisse briller les cristaux). */
 export const WIN_SCREEN_DELAY = 1700;
+
+/** Élément qui reçoit le focus à l'ouverture d'un écran (clavier, lecteurs d'écran). */
+function focusTarget(id: Screen): HTMLElement | null {
+  switch (id) {
+    case 'title': return $('bPlay');
+    case 'select': return document.querySelector<HTMLElement>('#chaps .lb.cur') ?? document.querySelector<HTMLElement>('#chaps .lb:not(:disabled)');
+    case 'win': return $('bNext').style.display === 'none' ? $('bWinMenu') : $('bNext');
+    case 'help': return $('helpCard');
+    default: return null;
+  }
+}
 
 function show(id: Screen | null): void {
   for (const s of SCREENS) {
@@ -25,14 +38,37 @@ function show(id: Screen | null): void {
     el.setAttribute('aria-hidden', String(hidden));
     el.toggleAttribute('inert', hidden);
   }
+  // un écran ouvert pendant la partie : la barre du haut et le plateau ne prennent plus le focus
+  $('hud').toggleAttribute('inert', id !== null);
+  cv.tabIndex = id === null ? 0 : -1;
+  const f = id ? focusTarget(id) : (etat.mode === 'play' ? cv : null);
+  f?.focus({ preventScroll: id !== 'select' });
+}
+
+/** Échap ferme l'écran ouvert (aide, niveaux, victoire) comme son bouton de retour. */
+function onScreenKey(e: KeyboardEvent): void {
+  if (e.key !== 'Escape') return;
+  const open = SCREENS.find(s => !$(s).classList.contains('hide'));
+  const btn = open === 'help' ? 'bHelpOk' : open === 'select' ? 'bSelBack' : open === 'win' ? 'bWinMenu' : null;
+  if (btn) { e.preventDefault(); $(btn).click(); }
+}
+
+/** Effets réduits : le réglage du joueur, sinon celui du système. */
+function applyFx(): void {
+  const sys = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  fx.reduced = save.settings.reducedFx ?? sys;
+  document.documentElement.classList.toggle('calm', fx.reduced);
+  const b = $('bFx');
+  b.setAttribute('aria-checked', String(fx.reduced));
+  $('fxState').textContent = fx.reduced ? 'oui' : 'non';
 }
 
 export function startLevel(i: number): void {
   etat.mode = 'play';
-  show(null);
   $('hud').style.display = 'flex';
   etat.lastOkSet = new Set(); etat.lastDarkSet = new Set(); etat.crysOrder = 0;
   loadLevel(i);
+  show(null);
 }
 
 const LOCK_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">'
@@ -119,6 +155,9 @@ export function initUI(): void {
   $('bHelp').onclick = () => { Snd.init(); show('help'); drawHelpIcons(); };
   $('bHelpOk').onclick = () => { if (etat.mode === 'play') show(null); else show('title'); };
   $('bSelBack').onclick = () => show('title');
+  $('bFx').onclick = () => { save.settings.reducedFx = !fx.reduced; persist(); applyFx(); };
+  window.addEventListener('keydown', onScreenKey);
+  applyFx();
   $('bMenu').onclick = () => openSelect();
   $('bUndo').onclick = () => undo();
   $('bReset').onclick = () => resetLevel();
@@ -136,6 +175,8 @@ export function initUI(): void {
     $('lvNum').textContent = 'Niveau ' + (p.index + 1);
     $('lvName').textContent = p.level.name;
     const tip = $('tip'); tip.textContent = hintText(); tip.style.opacity = '1';
+    etat.intro = `Niveau ${p.index + 1}, ${p.level.name}. ${tip.textContent}`;
+    $('sr').textContent = etat.intro;
     layout();
   };
 }
