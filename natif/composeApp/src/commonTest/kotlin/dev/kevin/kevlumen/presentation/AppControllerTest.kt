@@ -44,7 +44,7 @@ class AppControllerTest {
         }
 
     @Test
-    fun `arriere-plan, effleurement et effets reduits`() =
+    fun `arriere-plan - effleurement et effets reduits`() =
         runTest {
             val world = TestWorld(config = AppConfig(systemReducedMotion = true))
             val c = world.controller()
