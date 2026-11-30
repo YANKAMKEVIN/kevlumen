@@ -17,6 +17,8 @@ export const HINT_SECONDS = 6;
 
 /** Liaisons vers le son et les écrans, branchées par l'application. */
 export const frameHooks = {
+  /** Au début de chaque image (lecture de la manette). */
+  avant(): void {},
   onWin(): void {},
   crystal(_order: number): void {},
   dark(): void {},
@@ -113,6 +115,7 @@ function frame(now: number): void {
   if (!running) return;
   const dt = Math.min(.05, (now - (last || now)) / 1000);
   last = now; etat.T += dt;
+  frameHooks.avant();
   ctx.setTransform(etat.DPR, 0, 0, etat.DPR, 0, 0);
   drawBg(ctx, cv.width, cv.height, etat.DPR, etat.VW, etat.VH, etat.li);
   drawMotes(ctx, dt, etat.T, etat.VW, etat.VH);

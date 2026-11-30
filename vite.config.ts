@@ -15,7 +15,7 @@ export default defineConfig({
     environment: 'node',
     coverage: {
       provider: 'v8',
-      include: ['src/engine/**', 'src/view/layout.ts', 'src/view/anim.ts', 'src/view/describe.ts', 'src/view/fx.ts'],
+      include: ['src/engine/**', 'src/view/layout.ts', 'src/view/anim.ts', 'src/view/describe.ts', 'src/view/fx.ts', 'src/view/pad.ts'],
       reporter: ['text-summary'],
       // seuils bloquants (npm run coverage, lancé par la CI)
       thresholds: { lines: 98, statements: 98, functions: 98, branches: 93 },

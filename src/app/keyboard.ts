@@ -15,6 +15,8 @@ import { Snd } from './audio';
 import { $ } from './dom';
 import { resetLevel, showHint, undo } from './game';
 
+const MODIFIERS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'AltGraph', 'CapsLock']);
+
 const ARROWS: Record<string, [number, number]> = {
   ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1],
 };
@@ -71,6 +73,22 @@ function choose(slot: number): void {
   preview();
 }
 
+/**
+ * Pièce suivante (dir = 1) ou précédente (-1) de la réserve, parmi celles qui restent
+ * (manette : LB / RB). Garde la pièce en main s'il n'y en a qu'une sorte.
+ */
+export function cyclePiece(dir: 1 | -1): void {
+  const p = etat.puzzle, kb = etat.kb;
+  if (!p || p.won || screenOpen()) return;
+  const n = p.tray.length;
+  for (let k = 1; k <= n; k++) {
+    const s = (((kb.held < 0 ? (dir > 0 ? -1 : 0) : kb.held) + dir * k) % n + n) % n;
+    if (p.tray[s].n > 0) { if (s !== kb.held) choose(s); else showCursor(); return; }
+  }
+  showCursor();
+  announce('La réserve est vide.');
+}
+
 function act(): void {
   const p = etat.puzzle, kb = etat.kb;
   if (!p) return;
@@ -112,6 +130,17 @@ function remove(): void {
   announce(`${pieceName(g.t, g.c)} rendu à la réserve.`);
 }
 
+/**
+ * Dernière façon de jouer : clavier (true) ou souris/doigt (false). Le curseur du clavier ne
+ * s'affiche à l'arrivée du focus sur le plateau que si le joueur vient du clavier : `:focus-visible`
+ * seul ne suffit pas, il reste vrai quand on clique « Jouer » ou « Niveau suivant » (le focus y
+ * avait été mis par le jeu), et le curseur apparaissait alors sous la souris ou le doigt.
+ */
+let viaClavier = false;
+export const joueAuClavier = (): boolean => viaClavier;
+/** La manette joue comme le clavier (curseur sur le plateau). */
+export function modeClavier(): void { viaClavier = true; }
+
 /** Touches du jeu (le plateau doit être visible). */
 export function onKey(e: KeyboardEvent): void {
   const p = etat.puzzle, kb = etat.kb;
@@ -122,6 +151,9 @@ export function onKey(e: KeyboardEvent): void {
   // Entrée et Espace sur un bouton de la barre du haut : le bouton s'en occupe
   if ((e.key === 'Enter' || e.key === ' ') && target?.closest('button')) return;
   const arrow = ARROWS[e.key];
+  // Touche maintenue : seules les flèches se répètent. Sinon Entrée gardée enfoncée posait la
+  // pièce puis la faisait tourner, et l'Entrée qui valide « Niveau suivant » arrivait sur le plateau.
+  if (e.repeat && !arrow) { if (e.key === 'Enter' || e.key === ' ' || e.key.length === 1) e.preventDefault(); return; }
   if (arrow) {
     e.preventDefault();
     if (p.won) return;
@@ -150,9 +182,11 @@ export function onKey(e: KeyboardEvent): void {
 
 /** Branche le clavier ; appelé une fois au démarrage. */
 export function initKeyboard(): void {
+  window.addEventListener('keydown', e => { if (!MODIFIERS.has(e.key)) viaClavier = true; }, true);
+  window.addEventListener('pointerdown', () => { viaClavier = false; }, true);
   window.addEventListener('keydown', onKey);
-  // arrivée sur le plateau avec Tab : le curseur apparaît (pas après un clic)
+  // arrivée sur le plateau au clavier (Tab, ou Entrée sur « Jouer ») : le curseur apparaît (pas après un clic)
   cv.addEventListener('focus', () => {
-    if (etat.mode === 'play' && !screenOpen() && cv.matches(':focus-visible')) { showCursor(); preview(); }
+    if (etat.mode === 'play' && !screenOpen() && viaClavier && cv.matches(':focus-visible')) { showCursor(); preview(); }
   });
 }
