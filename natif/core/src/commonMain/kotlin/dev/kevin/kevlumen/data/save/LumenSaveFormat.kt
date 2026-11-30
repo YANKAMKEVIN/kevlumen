@@ -91,14 +91,14 @@ object LumenSaveFormat : SaveFormat<Progress> {
         val done = raw["done"] as? JsonObject ?: throw IllegalArgumentException("Niveaux absents")
         val parties = raw["parties"] as? JsonObject
         return Progress(
-            done = done.entries.associate { (k, v) -> levelKey(k) to intIn(v, 1, 3) }.toSortedMap(),
+            done = done.entries.associate { (k, v) -> levelKey(k) to intIn(v, 1, 3) }.sortedByKey(),
             settings = Settings(sound, reducedFx, music, sfx, strictBool(settings["haptics"])),
             parties =
                 parties
                     ?.entries
                     ?.mapNotNull { (k, v) -> partie(k, v) }
                     ?.toMap()
-                    ?.toSortedMap() ?: emptyMap(),
+                    ?.sortedByKey() ?: emptyMap(),
         )
     }
 
@@ -179,7 +179,7 @@ object LumenSaveFormat : SaveFormat<Progress> {
     ): JsonObject =
         buildJsonObject {
             put("version", if (web) WEB_VERSION else version)
-            putJsonObject("done") { p.done.toSortedMap().forEach { (k, v) -> put(k.toString(), v) } }
+            putJsonObject("done") { p.done.sortedByKey().forEach { (k, v) -> put(k.toString(), v) } }
             putJsonObject("settings") {
                 put("sound", p.settings.sound)
                 put("reducedFx", p.settings.reducedFx?.let(::JsonPrimitive) ?: JsonNull)
@@ -190,7 +190,7 @@ object LumenSaveFormat : SaveFormat<Progress> {
                 }
             }
             putJsonObject("parties") {
-                p.parties.toSortedMap().forEach { (k, s) ->
+                p.parties.sortedByKey().forEach { (k, s) ->
                     putJsonObject(k.toString()) {
                         putJsonArray("placed") {
                             s.placed.forEach {
@@ -215,6 +215,9 @@ object LumenSaveFormat : SaveFormat<Progress> {
                 }
             }
         }
+
+    /** Même ordre de clés partout (multiplateforme : pas de TreeMap hors JVM). */
+    private fun <V> Map<Int, V>.sortedByKey(): Map<Int, V> = entries.sortedBy { it.key }.associate { it.key to it.value }
 
     private fun JsonObjectBuilder.num(
         key: String,
