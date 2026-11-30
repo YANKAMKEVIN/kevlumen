@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import {
-  BROKEN_KEY, defaults, fromLegacy, isValid, KEY, LEGACY_KEY, load, migrate, MIGRATIONS, parse, SAVE_VERSION, write,
+  BROKEN_KEY, defaults, fromLegacy, isValid, isValidPartie, KEY, LEGACY_KEY, load, migrate, MIGRATIONS, parse, SAVE_VERSION, write,
 } from '../../../src/engine/save';
 import { memStore } from '../helpers';
 
@@ -27,6 +27,10 @@ describe('format et validation', () => {
     ['done en tableau', { done: [3, 3] }],
     ['réglages absents', { settings: undefined }],
     ['son non booléen', { settings: { sound: 'oui' } }],
+    ['effets réduits ni booléen ni null', { settings: { sound: true, reducedFx: 'oui' } }],
+    ['effets réduits absents', { settings: { sound: true } }],
+    ['parties absentes', { parties: undefined }],
+    ['partie en cours mal formée', { parties: { 0: { placed: 'x', rot: [], moves: 0, hints: 0 } } }],
   ])('invalide : %s', (_nom, patch) => {
     expect(isValid({ ...defaults(), ...patch })).toBe(false);
   });
@@ -36,6 +40,14 @@ describe('aller-retour et stockage', () => {
   test('ce qui est sauvé est relu à l\'identique', () => {
     const st = memStore(); const d = defaults();
     d.done = { 0: 3, 1: 2, 29: 1 }; d.settings.sound = false;
+    expect(write(st, d)).toBe(true);
+    expect(load(st)).toEqual(d);
+  });
+
+  test('réglages et parties en cours relus à l\'identique', () => {
+    const st = memStore(); const d = defaults();
+    d.settings.reducedFx = true;
+    d.parties = { 3: { placed: [[7, 'mir', 1], [12, 'flt4', 0]], rot: [[2, 1]], moves: 5, hints: 1 } };
     expect(write(st, d)).toBe(true);
     expect(load(st)).toEqual(d);
   });
@@ -91,11 +103,21 @@ describe('sauvegarde abîmée ou trop récente', () => {
 
 describe('migrations', () => {
   test('v1 -> v2 : le son passe dans les réglages, la progression est gardée', () => {
-    expect(migrate(v1({ 0: 3, 5: 2 }, false))).toEqual({ version: 2, done: { 0: 3, 5: 2 }, settings: { sound: false } });
+    expect(MIGRATIONS[1](v1({ 0: 3, 5: 2 }, false))).toEqual({ version: 2, done: { 0: 3, 5: 2 }, settings: { sound: false } });
+  });
+
+  test('v2 -> v3 : effets réduits « comme le système », aucune partie en cours, le reste est gardé', () => {
+    expect(MIGRATIONS[2]({ version: 2, done: { 4: 2 }, settings: { sound: false } }))
+      .toEqual({ version: 3, done: { 4: 2 }, settings: { sound: false, reducedFx: null }, parties: {} });
+  });
+
+  test('v1 -> v3 en enchaînant les étapes', () => {
+    expect(migrate(v1({ 0: 3, 5: 2 }, false)))
+      .toEqual({ version: 3, done: { 0: 3, 5: 2 }, settings: { sound: false, reducedFx: null }, parties: {} });
   });
 
   test('v1 sans réglage de son lisible : son activé par défaut', () => {
-    expect(migrate({ version: 1, done: {} })).toEqual({ version: 2, done: {}, settings: { sound: true } });
+    expect(migrate({ version: 1, done: {} })).toEqual({ version: 3, done: {}, settings: { sound: true, reducedFx: null }, parties: {} });
   });
 
   test('migrate() ne modifie pas l\'objet d\'origine', () => {
@@ -110,7 +132,8 @@ describe('migrations', () => {
     const d = load(st);
     expect(d.done).toEqual({ 2: 3 });
     expect(d.settings.sound).toBe(false);
-    expect(JSON.parse(st.getItem(KEY) as string)).toEqual({ version: SAVE_VERSION, done: { 2: 3 }, settings: { sound: false } });
+    expect(JSON.parse(st.getItem(KEY) as string))
+      .toEqual({ version: SAVE_VERSION, done: { 2: 3 }, settings: { sound: false, reducedFx: null }, parties: {} });
   });
 
   test('une sauvegarde déjà au format courant n\'est pas réécrite au chargement', () => {
@@ -150,5 +173,38 @@ describe('ancien format (kevlumen_v1, sans version)', () => {
     const ro = { ...st, setItem(): void { throw new Error('lecture seule'); } };
     expect(load(ro).done).toEqual({ 0: 3 });
     expect(st.getItem(LEGACY_KEY)).not.toBeNull();
+  });
+});
+
+describe('parties en cours (v3)', () => {
+  const ok = { placed: [[7, 'mir', 1]], rot: [[2, 1]], moves: 3, hints: 0 };
+  test.each([
+    ['valide', ok, true],
+    ['sans pièce, sans coup', { placed: [], rot: [], moves: 0, hints: 0 }, true],
+    ['clé de pièce inconnue', { ...ok, placed: [[7, 'laser', 0]] }, false],
+    ['filtre sans couleur', { ...ok, placed: [[7, 'flt', 0]] }, false],
+    ['orientation hors bornes', { ...ok, placed: [[7, 'pri', 4]] }, false],
+    ['case négative', { ...ok, placed: [[-1, 'mir', 0]] }, false],
+    ['case non entière', { ...ok, rot: [[1.5, 0]] }, false],
+    ['n-uplet trop court', { ...ok, placed: [[7, 'mir']] }, false],
+    ['coups négatifs', { ...ok, moves: -1 }, false],
+    ['indices non entiers', { ...ok, hints: 0.5 }, false],
+    ['tableau', [], false],
+  ])('forme : %s', (_n, v, attendu) => expect(isValidPartie(v)).toBe(attendu));
+
+  test('une partie illisible est écartée seule : progression, réglages et autres parties gardés', () => {
+    const d = { ...defaults(), done: { 0: 3, 1: 2 }, parties: { 2: ok, 5: { placed: 'abîmé' }, 99: ok } };
+    d.settings.sound = false;
+    const st = memStore({ [KEY]: JSON.stringify(d) });
+    const r = load(st);
+    expect(r.done).toEqual({ 0: 3, 1: 2 });
+    expect(r.settings.sound).toBe(false);
+    expect(r.parties).toEqual({ 2: ok });
+    expect(st.getItem(BROKEN_KEY)).toBeNull();
+  });
+
+  test('parties qui ne sont pas un objet : remplacées par aucune partie, le reste est gardé', () => {
+    const st = memStore({ [KEY]: JSON.stringify({ ...defaults(), done: { 0: 1 }, parties: 'oups' }) });
+    expect(load(st)).toEqual({ ...defaults(), done: { 0: 1 } });
   });
 });
