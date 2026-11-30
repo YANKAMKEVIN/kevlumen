@@ -29,8 +29,8 @@ test('le moteur (src/engine) est pur : ni DOM, ni vue, ni application', () => {
   }
 });
 
-test('les modules de vue testés sous Node (layout, anim, color, state, describe, fx) ne touchent pas au DOM', () => {
-  for (const name of ['layout', 'anim', 'color', 'state', 'describe', 'fx']) {
+test('les modules de vue testés sous Node (layout, anim, color, state, describe, fx, pad) ne touchent pas au DOM', () => {
+  for (const name of ['layout', 'anim', 'color', 'state', 'describe', 'fx', 'pad']) {
     const code = stripComments(readFileSync(join(ROOT, 'src/view', name + '.ts'), 'utf8'));
     expect(code, name).not.toMatch(/\b(document|window)\b/);
   }

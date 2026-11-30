@@ -1,4 +1,5 @@
 /** Glisser-déposer à la souris ou au doigt, touchers pour tourner (le clavier : keyboard.ts). */
+import type { Puzzle } from '../engine/puzzle';
 import { trace } from '../engine/sim';
 import { cv } from '../view/canvas';
 import { burstAt } from '../view/frame';
@@ -83,13 +84,14 @@ function onUp(e: PointerEvent): void {
   const d = etat.drag, p = etat.puzzle;
   etat.drag = null;
   if (!d || !p) return;
+  if (e.type === 'pointercancel') { cancel(d, p); return; }
   if (d.from === 'tap') {
     if (Math.hypot(d.px - d.sx, d.py - d.sy) < TAP_TOLERANCE) p.rotateAt(d.idx);
     return;
   }
   if (!d.active) { p.rotateAt(d.idx); return; } // toucher une pièce mobile : elle tourne
   const i = cellAt(etat.lay, p.level.w, p.level.h, d.px, d.py - d.lift);
-  if (i >= 0 && !p.grid[i] && e.type !== 'pointercancel') {
+  if (i >= 0 && !p.grid[i]) {
     p.place(d.proto, d.o, i, d.from === 'tray' ? d.slot : -1, d.histPushed);
     Snd.place();
     burstAt(i, d.proto.c || 7, 8);
@@ -98,6 +100,19 @@ function onUp(e: PointerEvent): void {
     Snd.back();
   }
   etat.hoverCell = -1; etat.hint = null;
+  showTrace(p.trace);
+}
+
+/**
+ * Geste interrompu par le système (pointercancel : geste de retour d'Android, appel, défilement
+ * repris par le navigateur…). Ce n'est pas un choix du joueur : rien ne tourne, et une pièce
+ * soulevée du plateau retourne sur sa case (l'historique la remet telle quelle, sans compter de
+ * coup). Avant, un toucher interrompu faisait tourner la pièce et une pièce soulevée partait
+ * dans la réserve.
+ */
+function cancel(d: Drag, p: Puzzle): void {
+  if (d.active && d.from === 'board' && d.histPushed) p.undo();
+  etat.hoverCell = -1;
   showTrace(p.trace);
 }
 

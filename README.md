@@ -1,6 +1,6 @@
 # KevLumen
 
-Un puzzle de lumière à jouer dans le navigateur, à la souris, au doigt ou au clavier.
+Un puzzle de lumière à jouer dans le navigateur, à la souris, au doigt, au clavier ou à la manette.
 Fais glisser des miroirs, des séparateurs, des prismes et des filtres pour guider des rayons colorés jusqu'aux cristaux.
 
 ![KevLumen](captures/aurore_ordi.png)
@@ -36,13 +36,14 @@ L'affiche de l'écran titre et le fond de chacun des 6 chapitres sont peints ave
 - 30 niveaux en 6 chapitres : Reflets, Séparateurs, Filtres, Prismes, Ombres, Aurore.
 - Indices, annuler, recommencer, étoiles et progression sauvegardée dans le navigateur.
 - Partie en cours gardée pour chaque niveau : on quitte quand on veut, on retrouve le plateau où on l'a laissé (l'indice déjà pris reste compté).
-- Jeu complet au clavier : flèches pour viser une case, `1`–`9` pour prendre une pièce de la réserve, `Entrée`/`Espace` pour la poser ou tourner la pièce visée, `Suppr` pour la reprendre, `H` indice, `R` recommencer, `Ctrl+Z` annuler, `Échap` pour lâcher ou fermer un écran. Chaque action est annoncée aux lecteurs d'écran.
+- Jeu complet au clavier : flèches pour viser une case, `1`–`9` pour prendre une pièce de la réserve, `Entrée`/`Espace` pour la poser ou tourner la pièce visée, `Suppr` pour la reprendre, `H` indice, `R` recommencer, `Ctrl+Z` annuler, `Échap` pour lâcher ou fermer un écran. Chaque action est annoncée aux lecteurs d'écran. Une touche gardée enfoncée n'agit qu'une fois (seules les flèches se répètent).
+- Jeu complet à la manette (disposition standard) : croix ou stick gauche pour viser une case ou passer d'un bouton à l'autre dans les écrans, `A` poser, tourner ou appuyer, `LB`/`RB` pièce précédente/suivante de la réserve, `X` reprendre, `Y` indice, `Select` annuler, `Start` liste des niveaux, `B` lâcher ou fermer. Pas de « recommencer » à la manette (il ne s'annule pas).
 - Réglage « Effets réduits » sur l'écran titre (moins d'éclats, pas de poussières ni d'animations décoratives) ; activé d'office si le système demande moins d'animations.
 - Ambiance sonore douce générée en direct (aucun fichier audio).
 
 ## Technique
 
-Version 1.3.0 (affichée sur l'écran titre). TypeScript strict, construit par Vite (base relative : le même build marche à la racine et sous `/kevlumen/`).
+Version 1.4.1 (affichée sur l'écran titre). TypeScript strict, construit par Vite (base relative : le même build marche à la racine et sous `/kevlumen/`).
 
 ```
 src/
@@ -57,10 +58,11 @@ src/
   view/     dessin sur canvas
     state.ts, layout.ts, anim.ts, color.ts   état de la vue, mise en page, animations (sans DOM, testés)
     describe.ts   le plateau en mots (lecteurs d'écran), déplacement du curseur clavier (sans DOM, testé)
+    pad.ts        manette : boutons à l'appui, directions répétées, bouton voisin d'un écran (sans DOM, testé)
     fx.ts         niveau d'effets (« Effets réduits »)
     frame.ts      boucle d'affichage, détection de la victoire, pause onglet caché
     pieces.ts, beams.ts, board.ts, particles.ts, background.ts, title.ts
-  app/      application : écrans, gestes (input.ts), clavier (keyboard.ts), son, sauvegarde du navigateur, visuels
+  app/      application : écrans, gestes (input.ts), clavier (keyboard.ts), manette (manette.ts), son, sauvegarde du navigateur, visuels
   main.ts   point d'entrée
 ```
 
@@ -88,16 +90,17 @@ Les outils qui fabriquent les niveaux (TypeScript, lancés avec `vite-node`), br
 
 ```bash
 npm run typecheck   # TypeScript strict
-npm test            # Vitest : ~330 tests unitaires
+npm test            # Vitest : ~340 tests unitaires
 npm run coverage    # les mêmes, avec seuils de couverture bloquants (moteur, vue sans DOM)
 npm run build
-npm run e2e         # Playwright sur le build : fumée + partie complète + clavier ; captures dans test-results/
+npm run e2e         # Playwright sur le build : fumée + partie complète + clavier + manette ; captures dans test-results/
 npm run check       # tout, dans l'ordre de la CI
 ```
 
 - **Unitaires** (`tests/unit`) : rayons (miroir, séparateur, filtre, prisme, ombre, couleurs), règles d'une partie (poser, reprendre, tourner, annuler, indices, victoire), progression, sauvegarde (abîmée, trop récente, stockage bloqué ou plein, migrations, ancien format), mise en page sur trois écrans, animations. Chacun des 30 niveaux est **résolu par le solveur** sans regarder la solution enregistrée, et chaque solution enregistrée est vérifiée. Un parcours complet joue les 30 niveaux avec la sauvegarde relue après chacun. Des règles de structure vérifient que le moteur reste pur et qu'aucun fichier ne dépasse 400 lignes.
 - **Fumée** (`npm run smoke`) : le jeu joue tout seul sur ordinateur, iPhone SE et Pixel 7 couché ; échoue sur toute erreur console, un bouton hors écran, une page qui déborde ou une chute d'images/s.
 - **Clavier et accessibilité** (`npm run clavier`) : 6 niveaux variés résolus sans souris, focus des écrans, Échap, zone lue par les lecteurs d'écran, partie en cours retrouvée après rechargement (indice compris), parties abîmées écartées, annuler pendant un glisser, « Effets réduits » (moins d'éclats mesurés, réglage gardé, suit le système), interrupteur au doigt sur iPhone SE.
+- **Manette et gestes interrompus** (`npm run manette`) : une manette simulée parcourt le titre, l'aide, la liste des niveaux et gagne le niveau 1 ; un bouton gardé enfoncé n'agit qu'une fois ; pas de curseur du clavier après un clic ou un toucher sur « Jouer » ; un toucher ou un glisser interrompu par le système (pointercancel) ne tourne ni ne déplace rien ; Entrée maintenue ne pose la pièce qu'une fois.
 - Les serveurs des tests prennent un port au hasard entre 5200 et 5999 et vérifient que la page servie est bien KevLumen (machine partagée).
 - **Partie complète** (`npm run partie`) : les 30 niveaux résolus à la souris par de vrais glisser-déposer, écran de victoire et étoiles, réglage du son et progression relus après rechargement, ancien format repris, sauvegarde abîmée, pause quand l'onglet est caché, DPR plafonné sur un écran dense ; puis 3 niveaux au doigt sur iPhone SE.
 
@@ -106,6 +109,13 @@ npm run check       # tout, dans l'ordre de la CI
 `.github/workflows/tests.yml`, sur chaque PR et chaque push sur `main` : types, tests unitaires avec seuils de couverture, build, puis fumée, partie complète et clavier dans Chromium. Tout échec bloque.
 Reste à régler par le propriétaire du dépôt : rendre ces vérifications obligatoires avant fusion (*Settings > Branches > main*).
 Sur `main`, si tout passe, le build est publié sur GitHub Pages (réglage à faire une fois dans le dépôt : *Settings > Pages > Source : GitHub Actions*).
+
+## À décider par Kevin
+
+- Rendre les vérifications de la CI obligatoires avant fusion (*Settings > Branches > main*).
+- « Recommencer » remet aussi à zéro les indices déjà pris (une étoile perdue redevient gagnable) : garder ou non ?
+- Texte d'aide du niveau 1 (« Fais glisser le miroir… ») : l'adapter quand on joue au clavier ou à la manette ?
+- Manette : un bouton pour « Recommencer » (volontairement absent, car il ne s'annule pas) ?
 
 ## Appli Android
 
