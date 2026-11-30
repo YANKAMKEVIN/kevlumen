@@ -76,10 +76,13 @@ L'ancien format (`kevlumen_v1`) est repris automatiquement une fois, puis effac�
 
 ## Dossier `outils`
 
-Les outils qui ont servi à fabriquer les niveaux (Node, CommonJS) :
+Les outils qui fabriquent les niveaux (TypeScript, lancés avec `vite-node`), branchés sur la simulation du jeu (`src/engine/sim.ts`) :
 
-- `sim.js` : copie de la simulation (un test vérifie qu'elle trace exactement les mêmes rayons que `src/engine/sim.ts`).
-- `gen.js` et `build.js` : le générateur de niveaux. Les niveaux retenus sont ensuite copiés dans `src/engine/levels.ts`.
+- `chapitres.ts` : la recette de chaque niveau (nom, aide, configuration, difficulté visée) ;
+- `gen.ts` : le générateur (sources, pièces sur les rayons, cristaux, cristaux d'ombre) ; `compter.ts` : compte les solutions ;
+- `build.ts` : garde les candidats à peu de solutions et choisit le niveau ;
+- `npm run niveaux -- 12` écrit `outils/out/12.json`, à recopier dans `src/engine/levels.ts` ;
+- `npm run niveaux:verifier` refabrique les 30 niveaux et vérifie qu'ils sont identiques à ceux du jeu (environ 3 minutes ; la CI le fait à chaque PR, les tests unitaires en refabriquent 12).
 
 ## Tests
 

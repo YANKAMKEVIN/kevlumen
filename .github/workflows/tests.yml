@@ -63,12 +63,25 @@ jobs:
           path: test-results/
           retention-days: 7
 
+  niveaux:
+    name: Outils - les 30 niveaux refabriqués à l'identique
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run niveaux:verifier
+
   # Publication sur GitHub Pages, seulement depuis main et si tous les tests passent.
   # Réglage à faire une fois : Settings > Pages > Source : « GitHub Actions ».
   pages:
     name: Publication GitHub Pages
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [verif, navigateur]
+    needs: [verif, navigateur, niveaux]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

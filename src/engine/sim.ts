@@ -1,7 +1,6 @@
 /**
  * Simulation des rayons (sans DOM) : trajet de la lumière et condition de victoire.
- * Une copie CommonJS vit dans outils/sim.js (générateur de niveaux) ; un test vérifie
- * qu'elles tracent exactement les mêmes rayons.
+ * Le générateur de niveaux (outils/) utilise cette même simulation.
  */
 import type { Board, Grid, Segment, Trace } from './types';
 

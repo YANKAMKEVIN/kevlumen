@@ -16,7 +16,9 @@
     "partie": "node tests/e2e/partie.mjs",
     "clavier": "node tests/e2e/clavier.mjs",
     "e2e": "npm run smoke && npm run partie && npm run clavier",
-    "check": "npm run typecheck && npm test && npm run build && npm run e2e"
+    "check": "npm run typecheck && npm test && npm run build && npm run e2e",
+    "niveaux": "vite-node outils/fabriquer.ts",
+    "niveaux:verifier": "vite-node outils/verifier.ts"
   },
   "devDependencies": {
     "@types/node": "22.18.0",
@@ -24,6 +26,7 @@
     "playwright": "1.63.0",
     "typescript": "5.8.3",
     "vite": "7.1.12",
+    "vite-node": "3.2.4",
     "vitest": "3.2.4"
   },
   "engines": {
