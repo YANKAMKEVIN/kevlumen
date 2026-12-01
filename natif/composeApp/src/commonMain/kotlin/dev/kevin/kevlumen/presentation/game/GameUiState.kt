@@ -4,6 +4,9 @@ import dev.kevin.kevlumen.domain.model.Cell
 import dev.kevin.kevlumen.domain.model.Hint
 import dev.kevin.kevlumen.domain.model.PieceKind
 import dev.kevin.kevlumen.domain.model.TraySlot
+import dev.kevin.kevlumen.domain.progress.ChestProgress
+import dev.kevin.kevlumen.domain.progress.Performance
+import dev.kevin.kevlumen.domain.rules.HintReason
 
 /** D'où vient la pièce tenue en main. */
 enum class DragFrom { TRAY, BOARD }
@@ -17,19 +20,35 @@ data class HeldPiece(
     val slot: Int,
 )
 
-/** Écran de victoire. [titleIndex] : titre parmi ceux du jeu web, ou -1 pour le dernier niveau. */
+/**
+ * Écran de victoire. [titleIndex] : titre parmi les titres de victoire, ou -1 pour le dernier niveau ;
+ * [performance] : ce que le joueur a réussi (phrase sous le titre) ; [chest] : prochain coffre (nul s'il
+ * n'y en a plus), [chestOpened] : un coffre vient de s'ouvrir ; [hintsGained] : indices offerts gagnés ;
+ * [streak] : série quotidienne, [streakExtended] : elle vient de gagner un jour.
+ */
 data class WinInfo(
     val titleIndex: Int,
     val stars: Int,
     val moves: Int,
     val hints: Int,
     val last: Boolean,
+    val performance: Performance = Performance.UNAIDED,
+    val chest: ChestProgress? = null,
+    val chestOpened: Boolean = false,
+    val hintsGained: Int = 0,
+    val streak: Int = 0,
+    val streakExtended: Boolean = false,
 )
 
-/** Indice affiché ; [serial] change à chaque appui (l'indice est alors remontré). */
+/**
+ * Indice affiché ; [serial] change à chaque appui (l'indice est alors remontré). [reason] : le cristal
+ * que l'indice sert et ce qui lui manque ; [free] : indice offert, qui n'a pas coûté d'étoile.
+ */
 data class ShownHint(
     val hint: Hint,
     val serial: Int,
+    val reason: HintReason? = null,
+    val free: Boolean = false,
 )
 
 data class GameUiState(
@@ -55,6 +74,10 @@ data class GameUiState(
     val win: WinInfo? = null,
     val sound: Boolean = true,
     val reducedFx: Boolean = false,
+    /** Symboles de couleur sur les cristaux, les sources, les filtres et les rayons. */
+    val colorMarks: Boolean = true,
+    /** Indices offerts en réserve (ils ne coûtent pas d'étoile). */
+    val freeHints: Int = 0,
     /** Le joueur a commencé à jouer : la bulle d'aide s'efface à demi (sauf aux trois premiers niveaux). */
     val touched: Boolean = false,
     /** Change à chaque modification du plateau (pour redessiner). */

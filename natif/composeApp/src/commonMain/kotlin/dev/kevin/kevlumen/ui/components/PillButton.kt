@@ -26,7 +26,10 @@ import dev.kevin.kevlumen.ui.theme.LumenColors
 import dev.kevin.kevlumen.ui.theme.LumenTheme
 import dev.kevin.kevlumen.ui.theme.Spacing
 
-/** Bouton en pilule de verre (`.btn` du jeu web) ; [main] : verre irisé du bouton principal. */
+/**
+ * Bouton en pilule. [main] : le bouton principal de l'écran, seul à porter la couleur d'action (or plein,
+ * texte sombre gras de 20 sp, au moins 240 × 52 dp) ; les autres sont en verre discret.
+ */
 @Composable
 fun PillButton(
     text: String,
@@ -39,11 +42,16 @@ fun PillButton(
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(if (pressed) PRESSED_SCALE else 1f)
+    val minHeight =
+        when {
+            main && compact -> Dimens.mainButtonCompact
+            main -> Dimens.mainButtonHeight
+            compact -> Dimens.chipHeight
+            else -> Dimens.buttonHeight
+        }
     val fill =
         if (main) {
-            Brush.horizontalGradient(
-                LumenColors.MainButton,
-            )
+            Brush.verticalGradient(LumenColors.ActionFill)
         } else {
             Brush.horizontalGradient(listOf(LumenColors.GlassLight, LumenColors.GlassLight))
         }
@@ -53,17 +61,17 @@ fun PillButton(
                 .graphicsLayer {
                     scaleX = scale
                     scaleY = scale
-                }.defaultMinSize(minWidth = Dimens.buttonMinWidth, minHeight = if (compact) Dimens.chipHeight else Dimens.buttonHeight)
+                }.defaultMinSize(minWidth = if (main) Dimens.mainButtonMinWidth else Dimens.buttonMinWidth, minHeight = minHeight)
                 .clip(CircleShape)
                 .background(fill)
-                .border(Dimens.border, if (main) LumenColors.Faint else LumenColors.LineStrong, CircleShape)
+                .border(Dimens.border, if (main) LumenColors.ActionEdge else LumenColors.LineStrong, CircleShape)
                 .clickable(interactionSource = interaction, indication = null, role = Role.Button) {
                     feedback()
                     onClick()
                 }.padding(horizontal = Spacing.xl, vertical = if (compact) Spacing.s else Spacing.m),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, style = LumenTheme.type.button, textAlign = TextAlign.Center)
+        Text(text, style = if (main) LumenTheme.type.buttonMain else LumenTheme.type.button, textAlign = TextAlign.Center)
     }
 }
 

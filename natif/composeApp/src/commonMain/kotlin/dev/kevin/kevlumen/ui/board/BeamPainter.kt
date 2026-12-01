@@ -63,9 +63,11 @@ class BeamPainter {
         }
     }
 
+    /** [marks] : symboles de couleur posés au départ de chaque tronçon de rayon. */
     fun DrawScope.draw(
         cs: Float,
         t: Float,
+        marks: Boolean = false,
     ) {
         val fl = 1f + .06f * sin(t * 7.3f) + .04f * sin(t * 13.1f)
         for ((w, a) in PASSES) {
@@ -103,6 +105,22 @@ class BeamPainter {
         sparks(cs, t)
         for (k in 0 until n) if (frac[k] >= 1f) glow(GlowSprites.get(col[k], 0f, .35f, 0f), x2[k], y2[k], cs * .32f)
         for (k in 0 until n) if (frac[k] < 1f) glow(GlowSprites.get(col[k], .9f, .6f, .3f), x2[k], y2[k], cs * .4f)
+        if (marks) beamMarks(cs)
+    }
+
+    /**
+     * Symboles de couleur des rayons : une pastille par tronçon, posée sur le rayon à la limite de la
+     * case de départ et de la suivante (jamais sur une pièce), dès que le rayon y est arrivé.
+     */
+    private fun DrawScope.beamMarks(cs: Float) {
+        val at = cs * MARK_AT
+        for (k in 0 until n) {
+            val len = hypot(x2[k] - x1[k], y2[k] - y1[k])
+            if (len < at) continue
+            val ux = (x2[k] - x1[k]) / len
+            val uy = (y2[k] - y1[k]) / len
+            drawColorMarks(col[k], x1[k] + ux * at, y1[k] + uy * at, cs * MARK_SIZE, MARK_ALPHA, plate = true)
+        }
     }
 
     private fun DrawScope.sparks(
@@ -129,6 +147,9 @@ class BeamPainter {
     private companion object {
         const val INITIAL = 64
         const val HALF = 0.5
+        const val MARK_AT = .5f
+        const val MARK_SIZE = .12f
+        const val MARK_ALPHA = 1f
 
         /** Passes du halo : largeur relative à la case, opacité. */
         val PASSES = arrayOf(.46f to .035f, .26f to .08f, .13f to .2f, .055f to .55f)

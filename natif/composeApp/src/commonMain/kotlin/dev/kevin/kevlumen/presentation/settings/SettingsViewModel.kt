@@ -23,6 +23,7 @@ data class SettingsUiState(
     /** Effets réduits en vigueur, et s'ils suivent le réglage du système. */
     val reducedFx: Boolean = false,
     val followsSystem: Boolean = true,
+    val colorMarks: Boolean = true,
     /** Effacement de la progression : deux étapes (demande, confirmation). */
     val confirmReset: Boolean = false,
     val resetDone: Boolean = false,
@@ -54,6 +55,7 @@ class SettingsViewModel(
         haptics = s.haptics,
         reducedFx = s.reducedFx ?: config.systemReducedMotion,
         followsSystem = s.reducedFx == null,
+        colorMarks = s.colorMarks,
         confirmReset = r.confirm,
         resetDone = r.done,
     )
@@ -84,6 +86,10 @@ class SettingsViewModel(
 
     fun setReducedFx(on: Boolean) {
         updateSettings { it.copy(reducedFx = on) }
+    }
+
+    fun setColorMarks(on: Boolean) {
+        updateSettings { it.copy(colorMarks = on) }
     }
 
     /** Revient au réglage du système pour les effets réduits. */

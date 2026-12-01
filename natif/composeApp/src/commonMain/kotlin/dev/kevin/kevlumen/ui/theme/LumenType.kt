@@ -31,6 +31,8 @@ data class LumenTypography(
     val body: TextStyle,
     val bodyDim: TextStyle,
     val button: TextStyle,
+    val buttonMain: TextStyle,
+    val phrase: TextStyle,
     val levelNumber: TextStyle,
     val caption: TextStyle,
     val badge: TextStyle,
@@ -124,6 +126,22 @@ fun lumenTypography(): LumenTypography {
                 fontSize = 17.sp,
                 letterSpacing = 0.05.em,
                 color = LumenColors.Ink,
+            ),
+        buttonMain =
+            TextStyle(
+                fontFamily = sans,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 20.sp,
+                letterSpacing = 0.02.em,
+                color = LumenColors.OnAction,
+            ),
+        phrase =
+            TextStyle(
+                fontFamily = sans,
+                fontWeight = FontWeight.Medium,
+                fontSize = 17.sp,
+                lineHeight = 23.sp,
+                color = LumenColors.Gold,
             ),
         levelNumber = TextStyle(fontFamily = sans, fontWeight = FontWeight.Medium, fontSize = 22.sp, color = LumenColors.Ink),
         caption = TextStyle(fontFamily = sans, fontWeight = FontWeight.Normal, fontSize = 13.sp, color = LumenColors.Dim),

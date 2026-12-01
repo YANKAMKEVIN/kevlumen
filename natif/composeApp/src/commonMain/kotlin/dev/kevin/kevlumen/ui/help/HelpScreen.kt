@@ -31,11 +31,13 @@ import dev.kevin.kevlumen.resources.help_dark_name
 import dev.kevin.kevlumen.resources.help_drag
 import dev.kevin.kevlumen.resources.help_flt
 import dev.kevin.kevlumen.resources.help_flt_name
+import dev.kevin.kevlumen.resources.help_marks
 import dev.kevin.kevlumen.resources.help_mir
 import dev.kevin.kevlumen.resources.help_mir_name
 import dev.kevin.kevlumen.resources.help_ok
 import dev.kevin.kevlumen.resources.help_pri
 import dev.kevin.kevlumen.resources.help_pri_name
+import dev.kevin.kevlumen.resources.help_rewards
 import dev.kevin.kevlumen.resources.help_save
 import dev.kevin.kevlumen.resources.help_spl
 import dev.kevin.kevlumen.resources.help_spl_name
@@ -94,6 +96,8 @@ fun HelpScreen(onBack: () -> Unit) {
             PIECES.forEachIndexed { k, p -> PieceRow(p, divider = k > 0) }
             TextRow(stringResource(Res.string.help_drag))
             TextRow(stringResource(Res.string.help_tap))
+            TextRow(stringResource(Res.string.help_marks))
+            TextRow(stringResource(Res.string.help_rewards))
             TextRow(stringResource(Res.string.help_save))
             PillButton(stringResource(Res.string.help_ok), onBack, Modifier.padding(top = Spacing.l), main = true)
         }
@@ -120,7 +124,7 @@ private fun PieceRow(
                 size.width / 2,
                 size.height / 2,
                 s * ICON_FILL,
-                PieceOpts(lit = 1f, noGlow = true),
+                PieceOpts(lit = 1f, noGlow = true, marks = true),
                 u = density,
             )
         }

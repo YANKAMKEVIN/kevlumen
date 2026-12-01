@@ -16,12 +16,18 @@ object Spacing {
 
 /** Tailles des éléments récurrents (reprises de style.css). */
 object Dimens {
-    val iconButton = 42.dp
-    val iconButtonSmall = 38.dp
+    /** Boutons à icône : jamais moins de 44 dp de côté (cible tactile). */
+    val iconButton = 48.dp
+    val iconButtonSmall = 44.dp
     val icon = 20.dp
     val iconRadius = 14.dp
     val buttonMinWidth = 220.dp
     val buttonHeight = 50.dp
+
+    /** Bouton principal : au moins 240 × 52 dp, sous le pouce. */
+    val mainButtonMinWidth = 240.dp
+    val mainButtonHeight = 56.dp
+    val mainButtonCompact = 52.dp
     val chipHeight = 44.dp
     val levelCell = 70.dp
     val levelRadius = 18.dp
@@ -32,6 +38,11 @@ object Dimens {
     val tipMaxWidth = 560.dp
     val helpIcon = 52.dp
     val starWin = 40.dp
+    val chestBarHeight = 10.dp
+    val chestBarWidth = 220.dp
+    val chestIcon = 26.dp
+    val hintBadge = 18.dp
+    val hintBubbleMaxWidth = 420.dp
     val star = 11.dp
     val border = 1.dp
     val edgeSwipe = 24.dp

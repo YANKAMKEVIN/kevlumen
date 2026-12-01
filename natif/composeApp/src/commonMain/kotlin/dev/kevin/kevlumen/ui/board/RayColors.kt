@@ -16,6 +16,9 @@ object RayColors {
             intArrayOf(255, 255, 255),
         )
 
+    /** Composantes rouge, verte et bleue (0..255) du rayon [c] : sert aux contrôles de lisibilité. */
+    fun rgb(c: Int): IntArray = RGB[c and MASK].copyOf()
+
     /** Couleur du rayon [c] (bits RVB) avec l'opacité [a]. */
     fun of(
         c: Int,

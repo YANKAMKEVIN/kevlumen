@@ -2,6 +2,8 @@ package dev.kevin.kevlumen.presentation
 
 import dev.kevin.kevlumen.domain.levels.Levels
 import dev.kevin.kevlumen.domain.model.PartieSave
+import dev.kevin.kevlumen.domain.model.Rewards
+import dev.kevin.kevlumen.domain.model.Streak
 import dev.kevin.kevlumen.domain.usecase.ResetProgressUseCase
 import dev.kevin.kevlumen.presentation.feedback.Sounds
 import dev.kevin.kevlumen.presentation.levels.LevelsViewModel
@@ -158,5 +160,56 @@ class MenuViewModelsTest {
                     .isEmpty(),
             )
             assertEquals(0.0, world.repo.progress.value.settings.music)
+        }
+
+    @Test
+    fun `le titre montre la serie du jour et les indices offerts`() =
+        withMain {
+            var day = 200L
+            val world = TestWorld(config = AppConfig(today = { day }))
+            assertEquals(
+                0,
+                world
+                    .title()
+                    .state.value.streak,
+            )
+            world.repo.update { it.copy(streak = Streak(199, 3, 5), rewards = Rewards(freeHints = 2)) }
+            val vm = world.title()
+            assertEquals(3, vm.state.value.streak)
+            assertFalse(vm.state.value.playedToday)
+            assertEquals(2, vm.state.value.freeHints)
+            assertFalse(vm.state.value.finished)
+            world.repo.update { it.copy(streak = Streak(200, 4, 5)) }
+            assertEquals(4, vm.state.value.streak)
+            assertTrue(vm.state.value.playedToday)
+            // Deux jours sans jouer : la série est perdue.
+            day = 202L
+            assertEquals(
+                0,
+                world
+                    .title()
+                    .state.value.streak,
+            )
+        }
+
+    @Test
+    fun `tous les niveaux reussis - le titre propose de rejouer`() =
+        withMain {
+            val world = TestWorld()
+            world.repo.update { p -> p.copy(done = (0 until Levels.COUNT).associateWith { 3 }) }
+            val vm = world.title()
+            assertTrue(vm.state.value.finished)
+            assertEquals(0, vm.state.value.next)
+        }
+
+    @Test
+    fun `les symboles de couleur se reglent`() =
+        withMain {
+            val world = TestWorld()
+            val vm = world.settings()
+            assertTrue(vm.state.value.colorMarks)
+            vm.setColorMarks(false)
+            assertFalse(vm.state.value.colorMarks)
+            assertFalse(world.repo.progress.value.settings.colorMarks)
         }
 }

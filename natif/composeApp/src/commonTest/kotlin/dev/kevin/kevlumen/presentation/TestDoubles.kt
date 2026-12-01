@@ -8,6 +8,7 @@ import dev.kevin.kevlumen.domain.usecase.LoadLevelUseCase
 import dev.kevin.kevlumen.domain.usecase.ObserveProgressUseCase
 import dev.kevin.kevlumen.domain.usecase.RecordWinUseCase
 import dev.kevin.kevlumen.domain.usecase.SavePartieUseCase
+import dev.kevin.kevlumen.domain.usecase.SpendFreeHintUseCase
 import dev.kevin.kevlumen.domain.usecase.UpdateSettingsUseCase
 import dev.kevin.kevlumen.presentation.feedback.GameFeedback
 import dev.kevin.kevlumen.presentation.game.GameDeps
@@ -102,10 +103,10 @@ class TestWorld(
             savePartie = SavePartieUseCase(repo),
             recordWin = RecordWinUseCase(repo),
             observeProgress = observe,
-            updateSettings = updateSettings,
             feedback = feedback,
             config = config,
             navigator = navigator,
+            spendFreeHint = SpendFreeHintUseCase(repo),
         )
 
     fun game(level: Int) = GameViewModel(level, deps())

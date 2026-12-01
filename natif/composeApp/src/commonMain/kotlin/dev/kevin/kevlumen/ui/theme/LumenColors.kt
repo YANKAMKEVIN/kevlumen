@@ -14,6 +14,9 @@ object LumenColors {
     /** Verre des boutons et de la bulle d'aide (opaque sur mobile, comme l'appli Android web). */
     val Glass = Color(0xDB16122C)
     val GlassLight = Color(0x12FFFFFF)
+
+    /** Verre presque opaque de la bulle d'indice, posée par-dessus le plateau : le texte y reste lisible. */
+    val HintGlass = Color(0xF216122C)
     val Line = Color(0x1FFFFFFF)
     val LineStrong = Color(0x38FFFFFF)
     val Card = Color(0xBF1C1638)
@@ -26,6 +29,12 @@ object LumenColors {
     val TitleGradient =
         listOf(Color(0xFFFF5F7E), Color(0xFFFFD36B), Color(0xFF7DFFB0), Color(0xFF6FD8FF), Color(0xFFB88BFF))
 
-    /** Bouton principal : verre irisé. */
-    val MainButton = listOf(Color(0x47FF5F7E), Color(0x387DFFB0), Color(0x476FD8FF))
+    /**
+     * Couleur d'action, la seule du jeu : l'or du bouton principal (« avancer »). Le texte posé dessus
+     * est la nuit du fond ([OnAction]), pour un contraste très supérieur à 4,5:1.
+     */
+    val Action = Color(0xFFFFD36B)
+    val ActionFill = listOf(Color(0xFFFFE39A), Color(0xFFFFC24D))
+    val ActionEdge = Color(0x99FFFFFF)
+    val OnAction = Color(0xFF07060F)
 }

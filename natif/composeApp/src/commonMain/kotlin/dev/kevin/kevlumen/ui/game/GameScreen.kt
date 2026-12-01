@@ -26,6 +26,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.kevin.kevlumen.domain.levels.Levels
 import dev.kevin.kevlumen.domain.rules.Puzzle
@@ -38,6 +39,7 @@ import dev.kevin.kevlumen.resources.Res
 import dev.kevin.kevlumen.resources.resumed
 import dev.kevin.kevlumen.ui.components.ChapterBackdrop
 import dev.kevin.kevlumen.ui.components.LocalReducedFx
+import dev.kevin.kevlumen.ui.text.hintWords
 import dev.kevin.kevlumen.ui.theme.Dimens
 import dev.kevin.kevlumen.ui.theme.LumenTheme
 import dev.kevin.kevlumen.ui.theme.Spacing
@@ -58,7 +60,7 @@ fun GameScreen(level: Int) {
     GameContent(
         state = state,
         board = vm,
-        hud = HudActions(levels = vm::levels, undo = vm::undo, restart = vm::reset, hint = vm::hint, sound = vm::toggleSound),
+        hud = HudActions(levels = vm::levels, undo = vm::undo, restart = vm::reset, hint = vm::hint),
         onNext = vm::next,
     )
 }
@@ -95,7 +97,7 @@ fun GameContent(
                     GameHud(
                         index = state.index,
                         name = state.name,
-                        sound = state.sound,
+                        freeHints = state.freeHints,
                         actions = hud,
                         buttonSize = if (narrow) Dimens.iconButtonSmall else Dimens.iconButton,
                         modifier =
@@ -114,9 +116,39 @@ fun GameContent(
                         )
                     }
                 }
+                HintExplanation(state, hudBottom)
             }
             AnimatedVisibility(state.win != null, enter = fadeIn(), exit = fadeOut()) {
                 state.win?.let { WinOverlay(state.index, it, onNext, hud.levels) }
+            }
+        }
+    }
+}
+
+/**
+ * Explication de l'indice affiché : une bulle posée juste sous la barre du haut, par-dessus l'aide du
+ * niveau qu'elle remplace le temps de l'indice. Le plateau ne bouge pas et reste jouable.
+ */
+@Composable
+private fun HintExplanation(
+    state: GameUiState,
+    hudBottom: Float,
+) {
+    val words = hintWords()
+    val shown = state.hint
+    val reason = shown?.reason
+    AnimatedVisibility(
+        visible = reason != null && state.win == null,
+        enter = fadeIn(),
+        exit = fadeOut(),
+        modifier = Modifier.fillMaxSize(),
+    ) {
+        Box(Modifier.fillMaxSize()) {
+            if (shown != null && reason != null) {
+                HintBubble(
+                    words.explain(reason, shown.free),
+                    Modifier.align(Alignment.TopCenter).padding(start = Spacing.m, end = Spacing.m, top = hudBottom.dp + Spacing.xs),
+                )
             }
         }
     }
@@ -154,7 +186,7 @@ private fun GameContentPreview() {
                     tray = p.tray.toList(),
                 ),
             board = board,
-            hud = HudActions({}, {}, {}, {}, {}),
+            hud = HudActions({}, {}, {}, {}),
             onNext = {},
         )
     }

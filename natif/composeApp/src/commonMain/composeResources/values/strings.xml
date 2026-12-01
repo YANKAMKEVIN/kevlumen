@@ -3,12 +3,21 @@
     <!-- Titre -->
     <string name="app_name">KevLumen</string>
     <string name="tagline">Guide la lumière jusqu’aux cristaux</string>
-    <string name="play">Jouer</string>
-    <string name="resume">Continuer</string>
     <string name="levels">Niveaux</string>
     <string name="how_to_play">Comment jouer</string>
     <string name="settings">Réglages</string>
-    <string name="title_footer">Casque conseillé</string>
+    <string name="play_level">Niveau %1$d</string>
+    <string name="play_again">Rejouer</string>
+    <plurals name="streak_days">
+        <item quantity="one">Série de %1$d jour</item>
+        <item quantity="other">Série de %1$d jours</item>
+    </plurals>
+    <plurals name="free_hints">
+        <item quantity="one">%1$d indice offert</item>
+        <item quantity="other">%1$d indices offerts</item>
+    </plurals>
+    <string name="streak_today">Reviens demain pour la prolonger.</string>
+    <string name="streak_keep">Réussis un niveau aujourd’hui pour la prolonger.</string>
     <string name="version">v%1$s</string>
     <string name="back">Retour</string>
 
@@ -31,6 +40,25 @@
     <string name="undo">Annuler</string>
     <string name="restart">Recommencer</string>
     <string name="hint">Indice</string>
+    <plurals name="hint_free_state">
+        <item quantity="one">%1$d indice offert, sans perdre d’étoile</item>
+        <item quantity="other">%1$d indices offerts, sans perdre d’étoile</item>
+    </plurals>
+    <string-array name="color_part">
+        <item>du rouge</item>
+        <item>du vert</item>
+        <item>du bleu</item>
+    </string-array>
+    <string name="list_and">%1$s et %2$s</string>
+    <string name="list_comma">%1$s, %2$s</string>
+    <string name="hint_want">Ce cristal est %1$s : il lui faut %2$s.</string>
+    <string name="hint_want_only">Ce cristal %1$s ne s’allume qu’avec %2$s.</string>
+    <string name="hint_nothing">Aucune lumière ne l’atteint encore : essaie la case entourée.</string>
+    <string name="hint_missing">Il lui manque %1$s.</string>
+    <string name="hint_excess">Il reçoit %1$s en trop.</string>
+    <string name="hint_missing_excess">Il lui manque %1$s et il reçoit %2$s en trop.</string>
+    <string name="hint_dark">Ce cristal d’ombre doit rester dans le noir : détourne la lumière qui le touche.</string>
+    <string name="hint_free">Indice offert : il ne coûte pas d’étoile.</string>
     <string name="sound">Son</string>
     <string name="state_on">activé</string>
     <string name="state_off">désactivé</string>
@@ -45,7 +73,28 @@
     <string name="win_2">Tout s’illumine</string>
     <string name="win_3">Parfait</string>
     <string name="win_4">Éblouissant</string>
+    <string name="win_5">Lumineux</string>
+    <string name="win_6">Brillant</string>
+    <string name="win_7">Quel éclat</string>
     <string name="win_last">Lumière éternelle</string>
+    <string name="perf_perfect">Solution parfaite : pas un coup de trop.</string>
+    <string name="perf_unaided">Sans aucun indice : les trois étoiles.</string>
+    <string name="perf_one_hint">Un seul indice : deux étoiles.</string>
+    <string name="perf_helped">Niveau réussi. Sans indice, il vaut trois étoiles.</string>
+    <plurals name="chest_in">
+        <item quantity="one">Coffre dans %1$d niveau</item>
+        <item quantity="other">Coffre dans %1$d niveaux</item>
+    </plurals>
+    <plurals name="chest_opened">
+        <item quantity="one">Coffre ouvert : +%1$d indice offert</item>
+        <item quantity="other">Coffre ouvert : +%1$d indices offerts</item>
+    </plurals>
+    <plurals name="streak_gift">
+        <item quantity="one">Série de %2$d jours : +%1$d indice offert</item>
+        <item quantity="other">Série de %2$d jours : +%1$d indices offerts</item>
+    </plurals>
+    <string name="chest_a11y">Coffre : %1$d sur %2$d</string>
+    <string name="chest_full_a11y">Coffre ouvert</string>
     <plurals name="win_moves">
         <item quantity="one">Niveau %1$d · %2$d coup</item>
         <item quantity="other">Niveau %1$d · %2$d coups</item>
@@ -78,6 +127,8 @@
     <string name="help_dark">doit rester dans le noir.</string>
     <string name="help_drag">Fais glisser les pièces depuis la réserve vers le plateau. Touche une pièce posée pour la tourner, fais-la glisser hors du plateau pour la reprendre.</string>
     <string name="help_tap">Tu peux aussi toucher une pièce de la réserve, puis une case libre pour l’y poser.</string>
+    <string name="help_marks">Chaque couleur a sa forme : triangle pour le rouge, carré pour le vert, rond pour le bleu. Un cristal jaune porte donc un triangle et un carré.</string>
+    <string name="help_rewards">Tous les dix niveaux réussis, un coffre offre trois indices qui ne coûtent pas d’étoile. Jouer plusieurs jours de suite en offre un de plus chaque jour.</string>
     <string name="help_save">Ta partie est gardée : quitte un niveau quand tu veux, tu le retrouveras où tu l’as laissé.</string>
     <string name="help_ok">Compris</string>
 
@@ -85,6 +136,8 @@
     <string name="music">Musique</string>
     <string name="sfx">Effets sonores</string>
     <string name="haptics">Vibrations</string>
+    <string name="color_marks">Symboles de couleur</string>
+    <string name="color_marks_info">Triangle pour le rouge, carré pour le vert, rond pour le bleu : les couleurs se lisent aussi par leur forme.</string>
     <string name="reduced_fx">Effets réduits</string>
     <string name="reduced_fx_info">Moins d’éclats et d’animations ; le jeu ne change pas.</string>
     <string name="reduced_fx_system">Suit le réglage du système</string>

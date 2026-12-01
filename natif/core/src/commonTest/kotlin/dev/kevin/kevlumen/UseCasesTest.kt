@@ -84,7 +84,7 @@ class UseCasesTest {
         SavePartieUseCase(repo)(loaded.puzzle)
         assertNotNull(repo.progress.value.parties[0])
         assertTrue(loaded.puzzle.declareWin())
-        assertEquals(3, RecordWinUseCase(repo)(loaded.puzzle))
+        assertEquals(3, RecordWinUseCase(repo)(loaded.puzzle, today = 100).stars)
         assertEquals(mapOf(0 to 3), ObserveProgressUseCase(repo)().value.done)
         assertTrue(
             repo.progress.value.parties
@@ -93,7 +93,7 @@ class UseCasesTest {
         // Moins bien la seconde fois : le meilleur score reste.
         val second = solveLevel0(loadLevel, hints = 2).puzzle
         assertTrue(second.declareWin())
-        assertEquals(1, RecordWinUseCase(repo)(second))
+        assertEquals(1, RecordWinUseCase(repo)(second, today = 100).stars)
         assertEquals(3, repo.progress.value.done[0])
     }
 
