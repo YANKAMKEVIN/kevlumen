@@ -40,7 +40,7 @@ class HintWordsTest {
     }
 
     @Test
-    fun `un cristal eteint, trop eclaire, ou les deux`() {
+    fun `un cristal eteint ou trop eclaire ou les deux`() {
         assertEquals(
             "Ce cristal est rouge : il lui faut du rouge, et rien d’autre. Aucune lumière ne l’atteint encore.",
             words.explain(HintReason(0, want = 1, got = 0), free = false),

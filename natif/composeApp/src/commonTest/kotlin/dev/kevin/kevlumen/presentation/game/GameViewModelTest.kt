@@ -316,7 +316,7 @@ class GameViewModelTest {
         }
 
     @Test
-    fun `la partie suit les reglages, son coupe compris`() =
+    fun `la partie suit les reglages et le son coupe compris`() =
         withMain {
             val world = TestWorld()
             val vm = world.game(0)
@@ -405,7 +405,7 @@ class GameViewModelTest {
         }
 
     @Test
-    fun `la victoire nomme la performance, remplit le coffre et prolonge la serie`() =
+    fun `la victoire nomme la performance puis remplit le coffre et prolonge la serie`() =
         withMain {
             var day = 100L
             val world = TestWorld(config = AppConfig(fast = true, today = { day }))
