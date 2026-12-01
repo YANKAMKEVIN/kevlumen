@@ -384,7 +384,7 @@ class GameViewModel(
 
     companion object {
         /** Délai entre la victoire et l'écran de victoire (on laisse briller les cristaux). */
-        const val WIN_SCREEN_DELAY_MS = 1700L
+        const val WIN_SCREEN_DELAY_MS = 1100L
 
         /** Durée d'affichage d'un indice. */
         const val HINT_MS = 8000L

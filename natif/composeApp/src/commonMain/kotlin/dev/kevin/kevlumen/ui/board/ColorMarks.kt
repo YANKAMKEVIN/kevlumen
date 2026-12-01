@@ -1,5 +1,6 @@
 package dev.kevin.kevlumen.ui.board
 
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -38,8 +39,9 @@ private val MARK_INK = Color(0xE607060F)
 private val MARK_FILL = Color(0xFFFFFFFF)
 
 /**
- * Dessine les symboles de la couleur [c] centrés en ([cx], [cy]) ; [size] : côté d'un symbole,
- * [alpha] : opacité d'ensemble. Rien pour une couleur nulle.
+ * Dessine les symboles de la couleur [c] centrés en ([cx], [cy]) ; [size] : côté d'un symbole (réduit
+ * quand la couleur en porte plusieurs), [alpha] : opacité d'ensemble, [plate] : pastille sombre dessous
+ * (sur un rayon, où le halo noierait les symboles). Rien pour une couleur nulle.
  */
 fun DrawScope.drawColorMarks(
     c: Int,
@@ -47,15 +49,27 @@ fun DrawScope.drawColorMarks(
     cy: Float,
     size: Float,
     alpha: Float = 1f,
+    plate: Boolean = false,
 ) {
     val parts = ColorMarks.parts(c)
     if (parts.isEmpty() || size <= 0f) return
-    val gap = size * MARK_GAP
-    val total = parts.size * size + (parts.size - 1) * gap
-    var x = cx - total / 2 + size / 2
+    val one = size * MARK_SCALE[parts.size - 1]
+    val gap = one * MARK_GAP
+    val total = parts.size * one + (parts.size - 1) * gap
+    if (plate) {
+        val h = one * (1f + 2 * PLATE_PAD)
+        val w = total + 2 * one * PLATE_PAD
+        drawRoundRect(
+            MARK_PLATE.copy(alpha = MARK_PLATE.alpha * alpha),
+            Offset(cx - w / 2, cy - h / 2),
+            Size(w, h),
+            CornerRadius(h / 2, h / 2),
+        )
+    }
+    var x = cx - total / 2 + one / 2
     for (p in parts) {
-        drawMark(p, x, cy, size, alpha)
-        x += size + gap
+        drawMark(p, x, cy, one, alpha)
+        x += one + gap
     }
 }
 
@@ -95,8 +109,13 @@ private fun DrawScope.drawMark(
     }
 }
 
-private const val MARK_GAP = .28f
-private const val MARK_OUTLINE = .42f
+private const val MARK_GAP = .5f
+private const val MARK_OUTLINE = .3f
+private const val PLATE_PAD = .42f
+private val MARK_PLATE = Color(0xD907060F)
+
+/** Taille relative d'un symbole selon qu'il y en a un, deux ou trois. */
+private val MARK_SCALE = floatArrayOf(1f, .88f, .76f)
 private const val TRIANGLE_BASE = .82f
 private const val SQUARE_SIDE = .84f
 private const val CIRCLE_RADIUS = .96f

@@ -219,7 +219,7 @@ private fun LevelButton(
 /** Chiffres romains des chapitres. */
 private val ROMAN = listOf("I", "II", "III", "IV", "V", "VI", "VII", "VIII")
 private val GRID_GAP = 10.dp
-private const val LOCKED_ALPHA = .33f
+private const val LOCKED_ALPHA = .6f
 
 @Preview
 @Composable

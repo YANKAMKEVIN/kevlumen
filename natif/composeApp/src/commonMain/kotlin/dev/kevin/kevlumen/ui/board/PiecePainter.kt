@@ -48,6 +48,7 @@ private const val TAU = (2 * PI).toFloat()
 
 /** Côté d'un symbole de couleur, en part de la case. */
 private const val MARK_SIZE = .13f
+private const val SPLITTER_DIAMOND = .12f
 private val NONE = PieceOpts()
 
 /**
@@ -243,6 +244,18 @@ private fun DrawScope.drawMirror(
                 u,
                 pathEffect = PathEffect.dashPathEffect(floatArrayOf(s * .04f, s * .035f)),
             )
+            // Losange central : le séparateur se distingue du miroir par sa forme, pas par sa seule teinte.
+            val d = s * SPLITTER_DIAMOND
+            val diamond =
+                Path().apply {
+                    moveTo(0f, -d)
+                    lineTo(d, 0f)
+                    lineTo(0f, d)
+                    lineTo(-d, 0f)
+                    close()
+                }
+            drawPath(diamond, Color(0xFF123048))
+            drawPath(diamond, rgba(190, 245, 255, .95f), style = Stroke(u * 1.5f))
         }
     }
 }

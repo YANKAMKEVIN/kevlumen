@@ -109,9 +109,8 @@ class BeamPainter {
     }
 
     /**
-     * Symboles de couleur des rayons : un groupe par tronçon, à la limite de la case de départ et de la
-     * suivante (jamais sur une pièce), dès que le rayon y est arrivé. Le groupe longe le rayon sur sa
-     * droite : deux rayons qui se croisent en sens inverse gardent chacun leurs symboles lisibles.
+     * Symboles de couleur des rayons : une pastille par tronçon, posée sur le rayon à la limite de la
+     * case de départ et de la suivante (jamais sur une pièce), dès que le rayon y est arrivé.
      */
     private fun DrawScope.beamMarks(cs: Float) {
         val at = cs * MARK_AT
@@ -120,8 +119,7 @@ class BeamPainter {
             if (len < at) continue
             val ux = (x2[k] - x1[k]) / len
             val uy = (y2[k] - y1[k]) / len
-            val side = cs * MARK_SIDE
-            drawColorMarks(col[k], x1[k] + ux * at - uy * side, y1[k] + uy * at + ux * side, cs * MARK_SIZE, MARK_ALPHA)
+            drawColorMarks(col[k], x1[k] + ux * at, y1[k] + uy * at, cs * MARK_SIZE, MARK_ALPHA, plate = true)
         }
     }
 
@@ -150,9 +148,8 @@ class BeamPainter {
         const val INITIAL = 64
         const val HALF = 0.5
         const val MARK_AT = .5f
-        const val MARK_SIDE = .17f
-        const val MARK_SIZE = .1f
-        const val MARK_ALPHA = .92f
+        const val MARK_SIZE = .12f
+        const val MARK_ALPHA = 1f
 
         /** Passes du halo : largeur relative à la case, opacité. */
         val PASSES = arrayOf(.46f to .035f, .26f to .08f, .13f to .2f, .055f to .55f)

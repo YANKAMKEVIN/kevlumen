@@ -55,7 +55,7 @@ fun DrawScope.drawBoard(
     for (y in 0 until lay.h) {
         for (x in 0 until lay.w) {
             drawRoundRect(
-                white(if ((x + y) % 2 == 1) .028f else .04f),
+                white(if ((x + y) % 2 == 1) .05f else .07f),
                 Offset(ox + x * cs + 3 * k, oy + y * cs + 3 * k),
                 Size(cs - 6 * k, cs - 6 * k),
                 r,

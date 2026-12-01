@@ -14,7 +14,7 @@ class HintWordsTest {
             and = "%1\$s et %2\$s",
             comma = "%1\$s, %2\$s",
             want = "Ce cristal est %1\$s : il lui faut %2\$s.",
-            wantOnly = "Ce cristal est %1\$s : il lui faut %2\$s, et rien d’autre.",
+            wantOnly = "Ce cristal %1\$s ne s’allume qu’avec %2\$s.",
             nothing = "Aucune lumière ne l’atteint encore.",
             missing = "Il lui manque %1\$s.",
             excess = "Il reçoit %1\$s en trop.",
@@ -42,11 +42,11 @@ class HintWordsTest {
     @Test
     fun `un cristal eteint ou trop eclaire ou les deux`() {
         assertEquals(
-            "Ce cristal est rouge : il lui faut du rouge, et rien d’autre. Aucune lumière ne l’atteint encore.",
+            "Ce cristal rouge ne s’allume qu’avec du rouge. Aucune lumière ne l’atteint encore.",
             words.explain(HintReason(0, want = 1, got = 0), free = false),
         )
         assertEquals(
-            "Ce cristal est rouge : il lui faut du rouge, et rien d’autre. Il reçoit du vert et du bleu en trop.",
+            "Ce cristal rouge ne s’allume qu’avec du rouge. Il reçoit du vert et du bleu en trop.",
             words.explain(HintReason(0, want = 1, got = 7), free = false),
         )
         assertEquals(

@@ -52,8 +52,8 @@
     <string name="list_and">%1$s et %2$s</string>
     <string name="list_comma">%1$s, %2$s</string>
     <string name="hint_want">Ce cristal est %1$s : il lui faut %2$s.</string>
-    <string name="hint_want_only">Ce cristal est %1$s : il lui faut %2$s, et rien d’autre.</string>
-    <string name="hint_nothing">Aucune lumière ne l’atteint encore.</string>
+    <string name="hint_want_only">Ce cristal %1$s ne s’allume qu’avec %2$s.</string>
+    <string name="hint_nothing">Aucune lumière ne l’atteint encore : essaie la case entourée.</string>
     <string name="hint_missing">Il lui manque %1$s.</string>
     <string name="hint_excess">Il reçoit %1$s en trop.</string>
     <string name="hint_missing_excess">Il lui manque %1$s et il reçoit %2$s en trop.</string>
@@ -93,7 +93,8 @@
         <item quantity="one">Série de %2$d jours : +%1$d indice offert</item>
         <item quantity="other">Série de %2$d jours : +%1$d indices offerts</item>
     </plurals>
-    <string name="chest_a11y">Coffre : %1$d niveaux réussis sur %2$d</string>
+    <string name="chest_a11y">Coffre : %1$d sur %2$d</string>
+    <string name="chest_full_a11y">Coffre ouvert</string>
     <plurals name="win_moves">
         <item quantity="one">Niveau %1$d · %2$d coup</item>
         <item quantity="other">Niveau %1$d · %2$d coups</item>

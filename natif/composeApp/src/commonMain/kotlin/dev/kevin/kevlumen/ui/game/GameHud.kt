@@ -117,7 +117,7 @@ private fun HintBadge(
 ) {
     Box(
         modifier
-            .offset(x = Spacing.xs, y = -Spacing.xs)
+            .offset(x = Spacing.xxs, y = -Spacing.xxs)
             .size(Dimens.hintBadge)
             .background(LumenColors.Action, CircleShape)
             .clearAndSetSemantics { }

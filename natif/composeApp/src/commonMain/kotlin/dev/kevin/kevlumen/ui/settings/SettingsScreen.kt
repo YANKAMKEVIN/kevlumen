@@ -172,7 +172,7 @@ private fun ResetBlock(
     state: SettingsUiState,
     actions: SettingsActions,
 ) {
-    Column(Modifier.fillMaxWidth().padding(top = Spacing.xl), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxWidth().padding(top = Spacing.xl, bottom = Spacing.xl), horizontalAlignment = Alignment.CenterHorizontally) {
         when {
             state.confirmReset -> {
                 Text(

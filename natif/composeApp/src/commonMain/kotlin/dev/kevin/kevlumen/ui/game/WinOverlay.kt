@@ -49,6 +49,7 @@ import dev.kevin.kevlumen.domain.progress.Performance
 import dev.kevin.kevlumen.presentation.game.WinInfo
 import dev.kevin.kevlumen.resources.Res
 import dev.kevin.kevlumen.resources.chest_a11y
+import dev.kevin.kevlumen.resources.chest_full_a11y
 import dev.kevin.kevlumen.resources.chest_in
 import dev.kevin.kevlumen.resources.chest_opened
 import dev.kevin.kevlumen.resources.levels
@@ -113,7 +114,7 @@ fun WinOverlay(
     BoxWithConstraints(
         modifier
             .fillMaxSize()
-            .background(Brush.radialGradient(listOf(Color(0x8C0A0818), Color(0xD907060F))))
+            .background(Brush.radialGradient(listOf(Color(0xE60A0818), Color(0xF507060F))))
             .pointerInput(Unit) { detectTapGestures { } }
             .semantics { paneTitle = title }
             .testTag("victoire"),
@@ -160,7 +161,11 @@ private fun WinSummary(
     Entrance(0) {
         Text(
             title,
-            style = LumenTheme.type.title.copy(fontSize = LumenTheme.type.display.fontSize * TITLE_SCALE),
+            style =
+                LumenTheme.type.title.copy(
+                    fontSize = LumenTheme.type.display.fontSize * TITLE_SCALE,
+                    lineHeight = LumenTheme.type.display.fontSize * (TITLE_SCALE * TITLE_LEADING),
+                ),
             textAlign = TextAlign.Center,
             modifier = Modifier.semantics { heading() },
         )
@@ -203,22 +208,27 @@ private fun Rewards(win: WinInfo) {
         if (gift != null) {
             Text(
                 gift,
-                style = LumenTheme.type.body.copy(color = LumenColors.Gold),
+                style = LumenTheme.type.phrase,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(bottom = Spacing.s).testTag("cadeau"),
             )
         }
-        win.chest?.let { ChestBar(it) }
+        // Coffre tout juste ouvert : la jauge se remplit jusqu'au bout, le compte du suivant attendra.
+        win.chest?.let { ChestBar(it, opened = win.chestOpened) }
     }
 }
 
 /** Jauge du prochain coffre : la prochaine récompense est visible au moment de la victoire. */
 @Composable
-private fun ChestBar(chest: ChestProgress) {
+private fun ChestBar(
+    chest: ChestProgress,
+    opened: Boolean,
+) {
     val label = pluralStringResource(Res.plurals.chest_in, chest.remaining, chest.remaining)
-    val spoken = stringResource(Res.string.chest_a11y, chest.filled, chest.size)
+    val spoken =
+        if (opened) stringResource(Res.string.chest_full_a11y) else stringResource(Res.string.chest_a11y, chest.filled, chest.size)
     val reduced = LocalReducedFx.current
-    val target = chest.filled.toFloat() / chest.size
+    val target = if (opened) 1f else chest.filled.toFloat() / chest.size
     val fill = remember { Animatable(if (reduced) target else 0f) }
     LaunchedEffect(target) { fill.animateTo(target, tween(if (reduced) 0 else CHEST_FILL_MS)) }
     Column(
@@ -309,6 +319,7 @@ private const val STAR_DELAY_MS = 140L
 private const val STAR_SPIN = 40f
 private const val OFF_ALPHA = .18f
 private const val TITLE_SCALE = .7f
+private const val TITLE_LEADING = 1.16f
 
 /** Centre du bouton principal, en part de la hauteur (zone du pouce : 72 à 79 %). */
 private const val THUMB_LINE = .75f
