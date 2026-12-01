@@ -7,6 +7,7 @@ import dev.kevin.kevlumen.domain.usecase.ObserveProgressUseCase
 import dev.kevin.kevlumen.domain.usecase.RecordWinUseCase
 import dev.kevin.kevlumen.domain.usecase.ResetProgressUseCase
 import dev.kevin.kevlumen.domain.usecase.SavePartieUseCase
+import dev.kevin.kevlumen.domain.usecase.SpendFreeHintUseCase
 import dev.kevin.kevlumen.domain.usecase.UpdateSettingsUseCase
 import dev.kevin.kevlumen.presentation.AppConfig
 import dev.kevin.kevlumen.presentation.AppController
@@ -48,6 +49,7 @@ val domainModule: Module =
         factory { LoadLevelUseCase(get()) }
         factory { SavePartieUseCase(get()) }
         factory { RecordWinUseCase(get()) }
+        factory { SpendFreeHintUseCase(get()) }
     }
 
 val presentationModule: Module =

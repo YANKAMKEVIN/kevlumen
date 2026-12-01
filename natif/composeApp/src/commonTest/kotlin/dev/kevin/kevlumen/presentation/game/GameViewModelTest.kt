@@ -2,7 +2,10 @@ package dev.kevin.kevlumen.presentation.game
 
 import dev.kevin.kevlumen.domain.levels.Levels
 import dev.kevin.kevlumen.domain.model.PieceKind
+import dev.kevin.kevlumen.domain.model.Rewards
 import dev.kevin.kevlumen.domain.model.pieceKey
+import dev.kevin.kevlumen.domain.progress.ChestProgress
+import dev.kevin.kevlumen.domain.progress.Performance
 import dev.kevin.kevlumen.presentation.AppConfig
 import dev.kevin.kevlumen.presentation.TestWorld
 import dev.kevin.kevlumen.presentation.feedback.Sounds
@@ -313,12 +316,13 @@ class GameViewModelTest {
         }
 
     @Test
-    fun `le bouton son coupe les effets et suit les reglages`() =
+    fun `la partie suit les reglages, son coupe compris`() =
         withMain {
             val world = TestWorld()
             val vm = world.game(0)
-            vm.toggleSound()
+            world.updateSettings { it.copy(sound = false, colorMarks = false) }
             assertFalse(vm.state.value.sound)
+            assertFalse(vm.state.value.colorMarks)
             assertFalse(world.repo.progress.value.settings.sound)
             world.sounds.played.clear()
             vm.hint()
@@ -357,6 +361,96 @@ class GameViewModelTest {
             if (state.value.selected >= 0) selectSlot(state.value.selected)
         }
     }
+
+    @Test
+    fun `un indice offert ne coute pas d'etoile et l'indice dit quel cristal il sert`() =
+        withMain {
+            val world = TestWorld()
+            world.repo.update { it.copy(rewards = Rewards(freeHints = 1)) }
+            val vm = world.game(0)
+            assertEquals(1, vm.state.value.freeHints)
+            vm.hint()
+            val shown = assertNotNull(vm.state.value.hint)
+            assertTrue(shown.free)
+            assertEquals(0, vm.state.value.hints)
+            assertEquals(0, vm.state.value.freeHints)
+            assertEquals(0, world.repo.progress.value.rewards.freeHints)
+            val reason = assertNotNull(shown.reason)
+            assertEquals(
+                PieceKind.CRYS,
+                vm.state.value.grid[reason.crystal]
+                    ?.kind,
+            )
+            assertEquals(4, reason.want)
+            assertEquals(0, reason.got)
+            // Le même indice remontré garde son explication et ne coûte toujours rien.
+            vm.hint()
+            assertEquals(
+                reason,
+                vm.state.value.hint
+                    ?.reason,
+            )
+            assertEquals(0, vm.state.value.hints)
+            vm.solve()
+            assertEquals(
+                3,
+                vm.state.value.win
+                    ?.stars,
+            )
+            // Plus d'indice offert : le suivant coûte une étoile.
+            val next = world.game(1)
+            next.hint()
+            assertFalse(assertNotNull(next.state.value.hint).free)
+            assertEquals(1, next.state.value.hints)
+        }
+
+    @Test
+    fun `la victoire nomme la performance, remplit le coffre et prolonge la serie`() =
+        withMain {
+            var day = 100L
+            val world = TestWorld(config = AppConfig(fast = true, today = { day }))
+            val first = world.game(0)
+            first.solve()
+            val w0 = assertNotNull(first.state.value.win)
+            assertEquals(Performance.PERFECT, w0.performance)
+            assertEquals(ChestProgress(1, 10), w0.chest)
+            assertFalse(w0.chestOpened)
+            assertEquals(1, w0.streak)
+            assertFalse(w0.streakExtended)
+            assertEquals(0, w0.hintsGained)
+
+            day = 101L
+            val second = world.game(1)
+            second.solve()
+            val w1 = assertNotNull(second.state.value.win)
+            assertTrue(w1.streakExtended)
+            assertEquals(2, w1.streak)
+            assertEquals(1, w1.hintsGained)
+            assertFalse(w1.chestOpened)
+            assertEquals(1, world.repo.progress.value.rewards.freeHints)
+
+            for (level in 2 until 9) world.game(level).solve()
+            val tenth = world.game(9)
+            assertEquals(1, tenth.state.value.freeHints)
+            tenth.solve()
+            val w9 = assertNotNull(tenth.state.value.win)
+            assertTrue(w9.chestOpened)
+            assertEquals(3, w9.hintsGained)
+            assertEquals(ChestProgress(0, 10), w9.chest)
+            assertEquals(4, tenth.state.value.freeHints)
+            assertEquals(Rewards(freeHints = 4, chests = 1), world.repo.progress.value.rewards)
+        }
+
+    @Test
+    fun `avec un indice la phrase de victoire le dit`() =
+        withMain {
+            val vm = TestWorld().game(0)
+            vm.hint()
+            vm.solve()
+            val win = assertNotNull(vm.state.value.win)
+            assertEquals(2, win.stars)
+            assertEquals(Performance.ONE_HINT, win.performance)
+        }
 
     private companion object {
         const val FPS = 60.0

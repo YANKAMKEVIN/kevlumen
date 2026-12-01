@@ -42,8 +42,14 @@ Le jeu web reste la référence.
 Les tests de conformité Kotlin (`core/src/jvmTest`) exigent le même résultat, et la CI web
 (`tests/unit/natif-fixtures.test.ts`) vérifie que `spec/` et `LevelData.kt` sont à jour.
 
-La sauvegarde native est le format web v3 plus les réglages propres aux applis (musique, effets, vibrations) :
-version 4, avec migration des versions 1 à 3.
+La sauvegarde native est le format web v3 plus ce qui est propre aux applis : réglages (musique, effets,
+vibrations, symboles de couleur), récompenses (indices offerts, coffres ouverts) et série de jours joués.
+Version 5, avec migration des versions 1 à 4.
+
+Chaque couleur de base porte aussi une forme (rouge : triangle, vert : carré, bleu : rond) dessinée sur
+les sources, les filtres, les cristaux et les rayons, pour que rien ne se lise par la couleur seule.
+Un coffre s'ouvre tous les 10 niveaux réussis (3 indices offerts, sans coût en étoiles) et chaque jour
+joué de suite en offre un de plus.
 
 ## Qualité
 

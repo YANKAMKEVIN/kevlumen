@@ -99,7 +99,7 @@ class BoardRenderer(
         val drag = state.drag
         drawBoard(lay, if (drag != null) state.hover else -1, k)
         beams.layout(scene.trace, lay.ox * k, lay.oy * k, cs, scene.reveal)
-        with(beams) { draw(cs, t) }
+        with(beams) { draw(cs, t, state.colorMarks) }
         for (i in grid.indices) {
             val g = grid[i] ?: continue
             val x = lay.cellCenterX(i) * k
@@ -111,21 +111,26 @@ class BoardRenderer(
                         lit = anims.light.getOrElse(i) { 0f },
                         got = scene.got.getOrElse(i) { 0 },
                         ok = scene.ok.getOrElse(i) { false },
+                        marks = state.colorMarks,
                     )
                 } else {
-                    PieceOpts(ring = g.fixed && g.rot, base = !g.fixed)
+                    PieceOpts(ring = g.fixed && g.rot, base = !g.fixed, marks = state.colorMarks)
                 }
             drawPiece(look, x, y, cs, opts, t, k)
         }
-        state.hint?.let { h -> drawHint(h.hint, lay.cellCenterX(h.hint.i) * k, lay.cellCenterY(h.hint.i) * k, cs, t, k) }
-        drawTray(lay, state.tray, t, state.selected, k, digits)
+        state.hint?.let { h ->
+            h.reason?.let { r -> drawHintTarget(lay.cellCenterX(r.crystal) * k, lay.cellCenterY(r.crystal) * k, cs, t, k) }
+            drawHint(h.hint, lay.cellCenterX(h.hint.i) * k, lay.cellCenterY(h.hint.i) * k, cs, t, k, state.colorMarks)
+        }
+        drawTray(lay, state.tray, t, state.selected, k, digits, state.colorMarks)
         with(particles) { drawParticles(dt) }
         if (drag != null) {
             val hx = held.x
             val hy = held.y - held.lift
             heldShadow(hx, hy, cs)
             withAlpha(HELD_ALPHA, Rect(hx - cs, hy - cs, hx + cs, hy + cs)) {
-                drawPiece(PieceLook(drag.kind, drag.c, angleFor(drag.kind, drag.o)), hx, hy, cs * HELD_SCALE, PieceOpts(base = true), t, k)
+                val opts = PieceOpts(base = true, marks = state.colorMarks)
+                drawPiece(PieceLook(drag.kind, drag.c, angleFor(drag.kind, drag.o)), hx, hy, cs * HELD_SCALE, opts, t, k)
             }
         }
     }

@@ -83,6 +83,9 @@ object NoSounds : SoundPlayer {
     override fun suspendAll(suspended: Boolean) = Unit
 }
 
+/** Jour courant à l'heure locale du téléphone, en jours depuis le 1er janvier 1970 (séries quotidiennes). */
+expect fun localEpochDay(): Long
+
 /** Retour système : bouton ou geste retour d'Android. Sur iOS, voir [edgeSwipeBack]. */
 @Composable
 expect fun PlatformBackHandler(

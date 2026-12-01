@@ -38,6 +38,24 @@ object LumenIcons {
         )
     }
 
+    val Help: ImageVector by lazy {
+        stroke("aide", "M12 3a9 9 0 100 18 9 9 0 000-18z", "M9.6 9.4a2.5 2.5 0 114 2c-.9.6-1.6 1.2-1.6 2.3", "M12 17h.01")
+    }
+    val Chest: ImageVector by lazy {
+        stroke(
+            "coffre",
+            "M4 10h16v8.5a1.5 1.5 0 01-1.5 1.5h-13A1.5 1.5 0 014 18.5z",
+            "M4 10V8.5A4.5 4.5 0 018.5 4h7A4.5 4.5 0 0120 8.5V10",
+            "M12 12.5v3",
+        )
+    }
+    val Flame: ImageVector by lazy {
+        stroke(
+            "serie",
+            "M12 3c.5 3.2 4.5 5 4.5 9.5a4.5 4.5 0 01-9 0c0-1.8.9-3 1.8-4 .3 1.4 1.2 2.2 2 2.2-.8-2.2-.3-5.2.7-7.7z",
+        )
+    }
+
     /** Étoile pleine (couleur donnée par la teinte de l'icône). */
     val Star: ImageVector by lazy {
         ImageVector

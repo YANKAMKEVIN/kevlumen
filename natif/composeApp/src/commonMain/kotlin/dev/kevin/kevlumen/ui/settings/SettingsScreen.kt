@@ -35,6 +35,8 @@ import dev.kevin.kevlumen.presentation.settings.SettingsUiState
 import dev.kevin.kevlumen.presentation.settings.SettingsViewModel
 import dev.kevin.kevlumen.resources.Res
 import dev.kevin.kevlumen.resources.cancel
+import dev.kevin.kevlumen.resources.color_marks
+import dev.kevin.kevlumen.resources.color_marks_info
 import dev.kevin.kevlumen.resources.follow_system
 import dev.kevin.kevlumen.resources.haptics
 import dev.kevin.kevlumen.resources.music
@@ -73,6 +75,7 @@ class SettingsActions(
     val haptics: (Boolean) -> Unit,
     val reducedFx: (Boolean) -> Unit,
     val followSystem: () -> Unit,
+    val colorMarks: (Boolean) -> Unit,
     val askReset: () -> Unit,
     val cancelReset: () -> Unit,
     val confirmReset: () -> Unit,
@@ -92,6 +95,7 @@ fun SettingsScreen(vm: SettingsViewModel = koinViewModel()) {
             vm::setHaptics,
             vm::setReducedFx,
             vm::followSystemFx,
+            vm::setColorMarks,
             vm::askReset,
             vm::cancelReset,
             vm::confirmReset,
@@ -121,6 +125,10 @@ fun SettingsContent(
         }
         Group {
             Toggle(stringResource(Res.string.haptics), state.haptics, "vibrations", actions.haptics)
+        }
+        Group {
+            Toggle(stringResource(Res.string.color_marks), state.colorMarks, "symboles", actions.colorMarks)
+            Text(stringResource(Res.string.color_marks_info), style = LumenTheme.type.caption, modifier = Modifier.fillMaxWidth())
         }
         Group {
             Toggle(stringResource(Res.string.reduced_fx), state.reducedFx, "effets-reduits", actions.reducedFx)
@@ -184,7 +192,6 @@ private fun ResetBlock(
                         stringResource(Res.string.reset_confirm),
                         actions.confirmReset,
                         Modifier.testTag("confirmer-effacement"),
-                        main = true,
                         compact = true,
                     )
                 }
@@ -297,7 +304,7 @@ private fun SettingsPreview() {
     LumenTheme {
         SettingsContent(
             SettingsUiState(confirmReset = true, followsSystem = false),
-            SettingsActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}),
+            SettingsActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}),
         )
     }
 }

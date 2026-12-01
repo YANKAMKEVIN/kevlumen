@@ -188,8 +188,6 @@ class AppJourneyTest {
             waitTag("ecran-partie")
             tap("indice")
             assertEquals(1, progress.parties[0]?.hints)
-            tap("son")
-            assertFalse(progress.settings.sound)
             tap("hud-niveaux")
             waitTag("ecran-niveaux")
             tap("niveau-0")

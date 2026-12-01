@@ -4,7 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.kevin.kevlumen.domain.levels.Levels
 import dev.kevin.kevlumen.domain.model.PieceKind
+import dev.kevin.kevlumen.domain.model.Progress
 import dev.kevin.kevlumen.domain.model.TrayPiece
+import dev.kevin.kevlumen.domain.rules.HintExplainer
 import dev.kevin.kevlumen.domain.rules.Optics
 import dev.kevin.kevlumen.domain.rules.Puzzle
 import dev.kevin.kevlumen.domain.rules.PuzzleEvent
@@ -12,7 +14,7 @@ import dev.kevin.kevlumen.domain.usecase.LoadLevelUseCase
 import dev.kevin.kevlumen.domain.usecase.ObserveProgressUseCase
 import dev.kevin.kevlumen.domain.usecase.RecordWinUseCase
 import dev.kevin.kevlumen.domain.usecase.SavePartieUseCase
-import dev.kevin.kevlumen.domain.usecase.UpdateSettingsUseCase
+import dev.kevin.kevlumen.domain.usecase.SpendFreeHintUseCase
 import dev.kevin.kevlumen.presentation.AppConfig
 import dev.kevin.kevlumen.presentation.feedback.GameFeedback
 import dev.kevin.kevlumen.presentation.navigation.AppNavigator
@@ -25,15 +27,16 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** Ce dont une partie a besoin. */
+@Suppress("LongParameterList")
 class GameDeps(
     val loadLevel: LoadLevelUseCase,
     val savePartie: SavePartieUseCase,
     val recordWin: RecordWinUseCase,
     val observeProgress: ObserveProgressUseCase,
-    val updateSettings: UpdateSettingsUseCase,
     val feedback: GameFeedback,
     val config: AppConfig,
     val navigator: AppNavigator,
+    val spendFreeHint: SpendFreeHintUseCase,
 )
 
 /**
@@ -72,7 +75,8 @@ class GameViewModel(
     init {
         val loaded = deps.loadLevel(level, ::onEvent)
         puzzle = loaded.puzzle
-        val settings = deps.observeProgress().value.settings
+        val progress = deps.observeProgress().value
+        val settings = progress.settings
         _state =
             MutableStateFlow(
                 GameUiState(
@@ -89,6 +93,8 @@ class GameViewModel(
                     resumed = loaded.resumed,
                     sound = settings.sound,
                     reducedFx = settings.reducedFx ?: deps.config.systemReducedMotion,
+                    colorMarks = settings.colorMarks,
+                    freeHints = progress.rewards.freeHints,
                 ),
             )
         state = _state.asStateFlow()
@@ -96,9 +102,7 @@ class GameViewModel(
         scene.show(puzzle.trace, initial = true)
         settle()
         viewModelScope.launch {
-            deps.observeProgress().collect { p ->
-                _state.update { it.copy(sound = p.settings.sound, reducedFx = p.settings.reducedFx ?: deps.config.systemReducedMotion) }
-            }
+            deps.observeProgress().collect { p -> _state.update { it.withProgress(p) } }
         }
     }
 
@@ -211,9 +215,18 @@ class GameViewModel(
         if (puzzle.reset()) feedback.back()
     }
 
+    private fun GameUiState.withProgress(p: Progress) =
+        copy(
+            sound = p.settings.sound,
+            reducedFx = p.settings.reducedFx ?: deps.config.systemReducedMotion,
+            colorMarks = p.settings.colorMarks,
+            freeHints = p.rewards.freeHints,
+        )
+
     /**
-     * Indice : montre la pièce suivante de la solution. Il coûte une étoile, sauf s'il est déjà affiché
-     * (appuyer deux fois de suite ne fait que le remontrer).
+     * Indice : montre la pièce suivante de la solution et dit quel cristal elle sert. Il coûte une étoile,
+     * sauf s'il est déjà affiché (appuyer deux fois de suite ne fait que le remontrer) ou s'il reste un
+     * indice offert (gagné dans un coffre ou par la série quotidienne).
      */
     fun hint() {
         if (puzzle.won) return
@@ -221,11 +234,13 @@ class GameViewModel(
         val shown = _state.value.hint
         hintSerial++
         if (shown != null && shown.hint == h) {
-            _state.update { it.copy(hint = ShownHint(h, hintSerial)) }
+            _state.update { it.copy(hint = shown.copy(serial = hintSerial)) }
         } else {
-            puzzle.useHint()
+            val free = deps.spendFreeHint()
+            if (!free) puzzle.useHint()
             feedback.hint()
-            _state.update { it.copy(hint = ShownHint(h, hintSerial), hints = puzzle.hintsUsed) }
+            val reason = HintExplainer.explain(puzzle.level.w, puzzle.level.h, puzzle.grid, puzzle.trace, h)
+            _state.update { it.copy(hint = ShownHint(h, hintSerial, reason, free), hints = puzzle.hintsUsed) }
             deps.savePartie(puzzle)
         }
         val serial = hintSerial
@@ -235,10 +250,6 @@ class GameViewModel(
                 delay(HINT_MS)
                 _state.update { if (it.hint?.serial == serial) it.copy(hint = null) else it }
             }
-    }
-
-    fun toggleSound() {
-        deps.updateSettings { it.copy(sound = !it.sound) }
     }
 
     /** Niveau suivant (écran de victoire). */
@@ -293,15 +304,21 @@ class GameViewModel(
 
     private fun onWin() {
         feedback.win()
-        val stars = deps.recordWin(puzzle)
+        val outcome = deps.recordWin(puzzle, deps.config.today())
         val last = Levels.isLast(puzzle.index)
         val info =
             WinInfo(
                 titleIndex = if (last) -1 else puzzle.index % WIN_TITLES,
-                stars = stars,
+                stars = outcome.stars,
                 moves = puzzle.moves,
                 hints = puzzle.hintsUsed,
                 last = last,
+                performance = outcome.performance,
+                chest = outcome.chest,
+                chestOpened = outcome.chestOpened,
+                hintsGained = outcome.hintsGained,
+                streak = outcome.streak,
+                streakExtended = outcome.streakExtended,
             )
         _state.update { it.copy(won = true, hint = null, selected = -1) }
         winJob =
@@ -370,9 +387,9 @@ class GameViewModel(
         const val WIN_SCREEN_DELAY_MS = 1700L
 
         /** Durée d'affichage d'un indice. */
-        const val HINT_MS = 6000L
+        const val HINT_MS = 8000L
 
-        /** Nombre de titres de victoire du jeu web (« Lumière rétablie », « Magnifique »…). */
-        const val WIN_TITLES = 5
+        /** Nombre de titres de victoire (« Lumière rétablie », « Magnifique »…), tirés à tour de rôle. */
+        const val WIN_TITLES = 8
     }
 }

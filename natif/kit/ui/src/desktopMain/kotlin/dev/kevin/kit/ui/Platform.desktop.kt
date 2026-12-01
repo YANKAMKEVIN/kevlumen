@@ -14,3 +14,8 @@ actual fun KeepScreenOn() = Unit
 
 @Composable
 actual fun ImmersiveMode() = Unit
+
+actual fun localEpochDay(): Long =
+    java.time.LocalDate
+        .now()
+        .toEpochDay()

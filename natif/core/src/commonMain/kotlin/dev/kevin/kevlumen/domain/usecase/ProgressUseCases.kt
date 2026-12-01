@@ -3,7 +3,8 @@ package dev.kevin.kevlumen.domain.usecase
 import dev.kevin.kevlumen.domain.levels.Levels
 import dev.kevin.kevlumen.domain.model.Progress
 import dev.kevin.kevlumen.domain.model.Settings
-import dev.kevin.kevlumen.domain.progress.Progression
+import dev.kevin.kevlumen.domain.progress.RewardRules
+import dev.kevin.kevlumen.domain.progress.WinOutcome
 import dev.kevin.kevlumen.domain.repository.ProgressRepository
 import dev.kevin.kevlumen.domain.rules.Puzzle
 import dev.kevin.kevlumen.domain.rules.PuzzleEvent
@@ -69,17 +70,37 @@ class SavePartieUseCase(
     }
 }
 
-/** Enregistre la victoire du niveau (meilleures étoiles) et oublie sa partie en cours ; renvoie les étoiles gagnées. */
+/**
+ * Enregistre la victoire du niveau (meilleures étoiles, série du jour [today], coffre, indices offerts) et
+ * oublie sa partie en cours ; renvoie ce que la victoire a rapporté.
+ */
 class RecordWinUseCase(
     private val repo: ProgressRepository,
 ) {
-    operator fun invoke(p: Puzzle): Int {
-        var stars = 0
+    operator fun invoke(
+        p: Puzzle,
+        today: Long,
+    ): WinOutcome {
+        var outcome: WinOutcome? = null
         repo.update { cur ->
-            val (next, st) = Progression.recordWin(cur, p.index, p.hintsUsed)
-            stars = st
+            val (next, out) = RewardRules.applyWin(cur, p.index, p.level, p.moves, p.hintsUsed, today, Levels.COUNT)
+            outcome = out
             next.copy(parties = next.parties - p.index)
         }
-        return stars
+        return checkNotNull(outcome)
+    }
+}
+
+/** Dépense un indice offert (il ne coûte pas d'étoile) ; faux s'il n'y en a plus. */
+class SpendFreeHintUseCase(
+    private val repo: ProgressRepository,
+) {
+    operator fun invoke(): Boolean {
+        var spent = false
+        repo.update { cur ->
+            spent = cur.rewards.freeHints > 0
+            if (spent) cur.copy(rewards = cur.rewards.copy(freeHints = cur.rewards.freeHints - 1)) else cur
+        }
+        return spent
     }
 }

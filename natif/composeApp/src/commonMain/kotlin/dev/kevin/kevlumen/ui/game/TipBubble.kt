@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -47,3 +48,30 @@ fun TipBubble(
 
 private const val DIM_ALPHA = 0.55f
 private const val FADE_MS = 500
+
+/**
+ * Bulle d'un indice expliqué : verre opaque bordé d'or, lue par les lecteurs d'écran dès qu'elle
+ * apparaît. Elle ne prend pas les touchers : le plateau reste jouable dessous.
+ */
+@Composable
+fun HintBubble(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    val shape = RoundedCornerShape(Dimens.tipRadius)
+    Text(
+        text,
+        style = LumenTheme.type.body,
+        textAlign = TextAlign.Center,
+        modifier =
+            modifier
+                .widthIn(max = Dimens.hintBubbleMaxWidth)
+                .background(LumenColors.HintGlass, shape)
+                .border(Dimens.border, LumenColors.Action.copy(alpha = HINT_EDGE_ALPHA), shape)
+                .padding(horizontal = Spacing.l, vertical = Spacing.s + Spacing.xxs)
+                .semantics { liveRegion = LiveRegionMode.Assertive }
+                .testTag("bulle-indice"),
+    )
+}
+
+private const val HINT_EDGE_ALPHA = 0.7f

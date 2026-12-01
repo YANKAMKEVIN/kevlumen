@@ -79,6 +79,7 @@ fun DrawScope.drawHint(
     cs: Float,
     t: Float,
     k: Float,
+    marks: Boolean = false,
 ) {
     val p = .5f + .5f * sin(t * 6)
     drawRoundRect(
@@ -91,13 +92,25 @@ fun DrawScope.drawHint(
     val kind = h.kind
     if (!h.remove && kind != null) {
         withAlpha(.45f + .25f * p, Rect(x - cs, y - cs, x + cs, y + cs)) {
-            drawPiece(PieceLook(kind, h.c, angleFor(kind, h.o)), x, y, cs, t = t, u = k)
+            drawPiece(PieceLook(kind, h.c, angleFor(kind, h.o)), x, y, cs, PieceOpts(marks = marks), t, k)
         }
     } else {
         val c = rgba(255, 120, 140, .6f + .3f * p)
         drawLine(c, Offset(x - cs * .2f, y - cs * .2f), Offset(x + cs * .2f, y + cs * .2f), 3 * k)
         drawLine(c, Offset(x + cs * .2f, y - cs * .2f), Offset(x - cs * .2f, y + cs * .2f), 3 * k)
     }
+}
+
+/** Cristal que l'indice sert : un anneau doré qui bat autour de lui, le temps de l'indice. */
+fun DrawScope.drawHintTarget(
+    x: Float,
+    y: Float,
+    cs: Float,
+    t: Float,
+    k: Float,
+) {
+    val p = .5f + .5f * sin(t * 6)
+    drawCircle(rgba(255, 230, 140, .35f + .45f * p), cs * (.4f + .04f * p), Offset(x, y), style = Stroke(2 * k))
 }
 
 /**
@@ -112,6 +125,7 @@ fun DrawScope.drawTray(
     selected: Int,
     k: Float,
     digits: (Int) -> TextLayoutResult,
+    marks: Boolean = false,
 ) {
     if (tray.isEmpty() || lay.slots.isEmpty()) return
     val s0 = lay.slots.first()
@@ -132,7 +146,7 @@ fun DrawScope.drawTray(
         drawRoundRect(white(if (tp.n > 0) .06f else .02f), tl, Size(sz, sz), CornerRadius(16 * k))
         drawRoundRect(white(if (tp.n > 0) .16f else .05f), tl, Size(sz, sz), CornerRadius(16 * k), style = Stroke(k))
         withAlpha(if (tp.n > 0) 1f else EMPTY_ALPHA, Rect(tl, Size(sz, sz))) {
-            drawPiece(PieceLook(tp.kind, tp.c, angleFor(tp.kind, 0)), cx, cy, sz * .92f, t = t, u = k)
+            drawPiece(PieceLook(tp.kind, tp.c, angleFor(tp.kind, 0)), cx, cy, sz * .92f, PieceOpts(marks = marks), t, k)
         }
         if (s.i == selected) {
             drawRoundRect(

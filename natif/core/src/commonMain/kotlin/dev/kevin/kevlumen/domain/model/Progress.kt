@@ -9,6 +9,8 @@ data class Settings(
     val music: Double = 0.5,
     val sfx: Double = 0.8,
     val haptics: Boolean = true,
+    /** Symboles de couleur (triangle rouge, carré vert, rond bleu) sur les cristaux, les sources et les rayons. */
+    val colorMarks: Boolean = true,
 )
 
 /**
@@ -33,9 +35,30 @@ data class PartieSave(
     )
 }
 
-/** Progression du joueur : meilleures étoiles par niveau, réglages, parties en cours. */
+/**
+ * Récompenses : indices offerts en réserve (ils ne coûtent pas d'étoile) et coffres déjà ouverts
+ * (un coffre tous les dix niveaux réussis).
+ */
+data class Rewards(
+    val freeHints: Int = 0,
+    val chests: Int = 0,
+)
+
+/**
+ * Série quotidienne : dernier jour où un niveau a été réussi ([lastDay], en jours depuis 1970, heure
+ * locale ; nul si jamais), jours d'affilée en cours et meilleure série.
+ */
+data class Streak(
+    val lastDay: Long? = null,
+    val count: Int = 0,
+    val best: Int = 0,
+)
+
+/** Progression du joueur : meilleures étoiles par niveau, réglages, parties en cours, récompenses, série. */
 data class Progress(
     val done: Map<Int, Int> = emptyMap(),
     val settings: Settings = Settings(),
     val parties: Map<Int, PartieSave> = emptyMap(),
+    val rewards: Rewards = Rewards(),
+    val streak: Streak = Streak(),
 )

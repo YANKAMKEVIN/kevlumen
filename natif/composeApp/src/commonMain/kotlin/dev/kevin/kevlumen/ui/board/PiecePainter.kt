@@ -31,7 +31,8 @@ data class PieceLook(
 
 /**
  * Options : éclat d'un cristal (0..1), couleur reçue, cristal satisfait ; anneau des pièces fixes
- * orientables, halo des pièces mobiles ; [noGlow] : sans le grand halo (icônes de l'aide).
+ * orientables, halo des pièces mobiles ; [noGlow] : sans le grand halo (icônes de l'aide) ;
+ * [marks] : symboles de couleur sur les cristaux, les sources et les filtres.
  */
 data class PieceOpts(
     val lit: Float = 0f,
@@ -40,9 +41,13 @@ data class PieceOpts(
     val ring: Boolean = false,
     val base: Boolean = false,
     val noGlow: Boolean = false,
+    val marks: Boolean = false,
 )
 
 private const val TAU = (2 * PI).toFloat()
+
+/** Côté d'un symbole de couleur, en part de la case. */
+private const val MARK_SIZE = .13f
 private val NONE = PieceOpts()
 
 /**
@@ -64,7 +69,7 @@ fun DrawScope.drawPiece(
         scale(sc, sc, pivot = Offset.Zero) {
             when (g.kind) {
                 PieceKind.WALL -> drawWall(s, u)
-                PieceKind.SRC -> drawSource(g, x, s, t, u)
+                PieceKind.SRC -> drawSource(g, x, s, t, u, opt.marks)
                 PieceKind.MIR, PieceKind.SPL -> drawMirror(g, s, opt, t, u)
                 PieceKind.PRI -> drawPrism(g, s, opt, u)
                 PieceKind.FLT -> drawFilter(g, s, opt, u)
@@ -132,6 +137,7 @@ private fun DrawScope.drawSource(
     s: Float,
     t: Float,
     u: Float,
+    marks: Boolean,
 ) {
     val col = g.c ?: 7
     rotateRad(g.angle, Offset.Zero) {
@@ -175,6 +181,7 @@ private fun DrawScope.drawSource(
         Offset.Zero,
         style = Stroke(u, pathEffect = PathEffect.dashPathEffect(floatArrayOf(s * .05f, s * .07f), t * 12 * u)),
     )
+    if (marks) drawColorMarks(col, 0f, 0f, s * MARK_SIZE)
 }
 
 @Suppress("LongParameterList")
@@ -313,6 +320,7 @@ private fun DrawScope.drawFilter(
         Size(s, s),
         blendMode = BlendMode.Plus,
     )
+    if (opt.marks) drawColorMarks(col, 0f, 0f, s * MARK_SIZE)
 }
 
 @Suppress("LongParameterList")
@@ -375,7 +383,11 @@ private fun DrawScope.drawCrystal(
             blendMode = BlendMode.Plus,
         )
     }
-    if (lit > .5f) drawCircle(white(.85f * lit), r * .16f, Offset.Zero)
+    if (opt.marks) {
+        drawColorMarks(col, 0f, 0f, s * MARK_SIZE)
+    } else if (lit > .5f) {
+        drawCircle(white(.85f * lit), r * .16f, Offset.Zero)
+    }
 }
 
 private fun DrawScope.drawDark(

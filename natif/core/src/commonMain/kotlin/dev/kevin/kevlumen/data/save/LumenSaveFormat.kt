@@ -3,7 +3,10 @@ package dev.kevin.kevlumen.data.save
 import dev.kevin.kevlumen.domain.levels.Levels
 import dev.kevin.kevlumen.domain.model.PartieSave
 import dev.kevin.kevlumen.domain.model.Progress
+import dev.kevin.kevlumen.domain.model.Rewards
 import dev.kevin.kevlumen.domain.model.Settings
+import dev.kevin.kevlumen.domain.model.Streak
+import dev.kevin.kevlumen.domain.progress.RewardRules
 import dev.kevin.kit.save.Lenient
 import dev.kevin.kit.save.SaveFormat
 import kotlinx.serialization.json.JsonArray
@@ -24,14 +27,16 @@ import kotlin.math.floor
  * Format de sauvegarde de KevLumen, repris du jeu web (src/engine/save.ts) :
  * v1 `{ version, done, snd }`, v2 `{ version, done, settings: { sound } }`,
  * v3 `{ version, done, settings: { sound, reducedFx }, parties }` (format du jeu web),
- * v4 (natif) : v3 + `settings.music`, `settings.sfx` et `settings.haptics`.
+ * v4 (natif) : v3 + `settings.music`, `settings.sfx` et `settings.haptics`,
+ * v5 (natif) : v4 + `settings.colorMarks`, `rewards: { freeHints, chests }` et `streak: { day, count, best }`.
  *
  * Mêmes règles que le web : la version doit être un entier connu ; les niveaux réussis et les réglages
  * sont vérifiés strictement (au moindre écart, la sauvegarde est refusée et le jeu repart de la copie de
- * secours, sinon de zéro) ; une partie en cours illisible est écartée seule.
+ * secours, sinon de zéro) ; une partie en cours illisible est écartée seule, et des récompenses ou une série
+ * illisibles repartent de zéro sans toucher aux niveaux réussis.
  */
 object LumenSaveFormat : SaveFormat<Progress> {
-    override val version = 4
+    override val version = 5
 
     /** Version du format du jeu web. */
     const val WEB_VERSION = 3
@@ -68,6 +73,13 @@ object LumenSaveFormat : SaveFormat<Progress> {
                     )
                 }
             },
+            4 to { d ->
+                requireVersion(d, 4)
+                val settings = d["settings"] as? JsonObject
+                val marked = settings?.let { JsonObject(it + ("colorMarks" to JsonPrimitive(true))) }
+                val withMarks = if (marked == null) d else JsonObject(d + ("settings" to marked))
+                JsonObject(withMarks + ("rewards" to rewardsJson(Rewards())) + ("streak" to streakJson(Streak())))
+            },
         )
 
     override fun default() = Progress()
@@ -92,15 +104,54 @@ object LumenSaveFormat : SaveFormat<Progress> {
         val parties = raw["parties"] as? JsonObject
         return Progress(
             done = done.entries.associate { (k, v) -> levelKey(k) to intIn(v, 1, 3) }.sortedByKey(),
-            settings = Settings(sound, reducedFx, music, sfx, strictBool(settings["haptics"])),
+            settings = Settings(sound, reducedFx, music, sfx, strictBool(settings["haptics"]), strictBool(settings["colorMarks"])),
             parties =
                 parties
                     ?.entries
                     ?.mapNotNull { (k, v) -> partie(k, v) }
                     ?.toMap()
                     ?.sortedByKey() ?: emptyMap(),
+            rewards = runCatching { rewards(raw["rewards"]) }.getOrDefault(Rewards()),
+            streak = runCatching { streak(raw["streak"]) }.getOrDefault(Streak()),
         )
     }
+
+    private fun rewards(e: JsonElement?): Rewards {
+        val o = e as? JsonObject ?: throw IllegalArgumentException("Récompenses")
+        return Rewards(
+            freeHints = intIn(o["freeHints"], 0, RewardRules.MAX_FREE_HINTS.toLong()),
+            chests = intIn(o["chests"], 0, MAX_CHESTS),
+        )
+    }
+
+    private fun streak(e: JsonElement?): Streak {
+        val o = e as? JsonObject ?: throw IllegalArgumentException("Série")
+        val day = o["day"]
+        val lastDay = if (day == null || day is JsonNull) null else intIn(day, 0, MAX_DAY).toLong()
+        val count = intIn(o["count"], 0, MAX_STREAK)
+        val best = intIn(o["best"], 0, MAX_STREAK)
+        require((lastDay == null) == (count == 0) && best >= count) { "Série incohérente" }
+        return Streak(lastDay, count, best)
+    }
+
+    private fun rewardsJson(r: Rewards): JsonObject =
+        buildJsonObject {
+            put("freeHints", r.freeHints)
+            put("chests", r.chests)
+        }
+
+    private fun streakJson(s: Streak): JsonObject =
+        buildJsonObject {
+            put("day", s.lastDay?.let(::JsonPrimitive) ?: JsonNull)
+            put("count", s.count)
+            put("best", s.best)
+        }
+
+    private const val MAX_CHESTS = 1000L
+
+    /** Jours depuis 1970 : jusqu'à l'an 2200 environ. */
+    private const val MAX_DAY = 84_000L
+    private const val MAX_STREAK = 100_000L
 
     private fun strictBool(e: JsonElement?): Boolean {
         val p = e as? JsonPrimitive
@@ -187,6 +238,7 @@ object LumenSaveFormat : SaveFormat<Progress> {
                     num("music", p.settings.music)
                     num("sfx", p.settings.sfx)
                     put("haptics", p.settings.haptics)
+                    put("colorMarks", p.settings.colorMarks)
                 }
             }
             putJsonObject("parties") {
@@ -213,6 +265,10 @@ object LumenSaveFormat : SaveFormat<Progress> {
                         put("hints", s.hints)
                     }
                 }
+            }
+            if (!web) {
+                put("rewards", rewardsJson(p.rewards))
+                put("streak", streakJson(p.streak))
             }
         }
 

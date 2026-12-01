@@ -48,3 +48,8 @@ private fun Context.findActivity(): Activity? {
     }
     return null
 }
+
+actual fun localEpochDay(): Long =
+    java.time.LocalDate
+        .now()
+        .toEpochDay()
