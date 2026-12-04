@@ -3,15 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#07060f">
+<meta name="theme-color" content="#0B0B0D">
 <title>KevLumen</title>
 </head>
 <body>
 <canvas id="c" tabindex="-1" role="application" aria-label="Plateau. Flèches : se déplacer. 1 à 9 : prendre une pièce. Entrée : poser ou tourner. Suppr : reprendre. H : indice. R : recommencer. Ctrl+Z : annuler."></canvas>
 <div id="sr" class="sr" aria-live="polite" aria-atomic="true"></div>
 
+<div class="haut">
 <div class="hud" id="hud" style="display:none">
-  <button class="ib" id="bMenu" title="Niveaux" aria-label="Niveaux"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg></button>
+  <button class="ib" id="bMenu" title="Niveaux" aria-label="Niveaux"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/></svg></button>
   <button class="ib" id="bUndo" title="Annuler" aria-label="Annuler"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
   <div class="ttl"><span id="lvNum">Niveau 1</span><b id="lvName">—</b></div>
   <div class="grp">
@@ -21,36 +22,69 @@
   </div>
 </div>
 <div id="tip"></div>
+</div>
 
 <div class="scr" id="title">
-  <h1>KevLumen</h1>
-  <p>Guide la lumière jusqu’aux cristaux</p>
-  <button class="btn main" id="bPlay">Jouer</button>
-  <button class="btn" id="bLevels">Niveaux</button>
-  <button class="btn" id="bHelp">Comment jouer</button>
-  <button class="chip" id="bFx" role="switch" aria-checked="false">Effets réduits : <b id="fxState">non</b></button>
-  <div class="small">Souris, tactile ou clavier · casque conseillé</div>
-  <div class="small ver" id="ver"></div>
+  <div class="banc">
+    <header>
+      <div class="regle" aria-hidden="true"></div>
+      <p class="cartouche">Banc d’optique · 30 niveaux</p>
+      <h1 aria-label="KevLumen"><span>Kev</span><b>Lumen</b></h1>
+      <p class="devise">Guide la lumière jusqu’aux cristaux</p>
+      <div class="montage" aria-hidden="true">
+        <div class="faisceau"></div>
+        <svg viewBox="0 0 150 96" fill="none" stroke-linecap="square">
+          <path d="M0 48H44" stroke="#fff" stroke-width="2"/>
+          <g class="raies" stroke-width="2">
+            <path d="M66 46 150 30" stroke="#FF4D6D"/>
+            <path d="M67 50 150 50" stroke="#FFD23F"/>
+            <path d="M68 54 150 72" stroke="#3DA5FF"/>
+          </g>
+          <path d="M44 48 67 50" stroke="#fff" stroke-opacity=".45" stroke-width="2"/>
+          <path d="M56 18 82 70H30Z" fill="#fff" fill-opacity=".1" stroke="#fff" stroke-width="1.5" stroke-linejoin="miter"/>
+          <path d="M56 70V90M45 90h22v6H45Z" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/>
+        </svg>
+        <div class="diapo"><i></i></div>
+      </div>
+      <div class="regle rail" aria-hidden="true"></div>
+    </header>
+    <div class="cmd">
+      <button class="btn main" id="bPlay"><i class="in"></i><span class="lame">Allumer</span><i class="out"><i></i></i></button>
+      <button class="btn" id="bLevels"><i class="in"></i><span class="lame">Niveaux</span><i class="out"></i></button>
+      <button class="btn" id="bHelp"><i class="in"></i><span class="lame">Notice</span><i class="out"></i></button>
+      <button class="chip" id="bFx" role="switch" aria-checked="false"><span>Effets réduits : <b id="fxState">non</b></span><i class="curseur"></i></button>
+      <div class="pied"><div class="small">Souris, tactile, clavier ou manette · casque conseillé</div><div class="small ver" id="ver"></div></div>
+    </div>
+  </div>
 </div>
 
 <div class="scr hide" id="select">
-  <button class="ib back" id="bSelBack" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
-  <h2>Niveaux</h2>
-  <div class="small" id="selProg" style="margin-top:4px"></div>
-  <div id="chaps" style="width:100%;display:flex;flex-direction:column;align-items:center;padding-bottom:40px"></div>
+  <header class="tete">
+    <button class="ib back" id="bSelBack" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <h2>Niveaux</h2>
+    <div class="small" id="selProg"></div>
+  </header>
+  <div id="chaps"></div>
 </div>
 
 <div class="scr hide" id="win" role="dialog" aria-labelledby="winT">
-  <h2 id="winT">Lumière rétablie</h2>
-  <div class="stars" id="winS"><i>★</i><i>★</i><i>★</i></div>
-  <div class="info" id="winI"></div>
-  <button class="btn main" id="bNext">Niveau suivant</button>
-  <button class="btn" id="bWinMenu">Niveaux</button>
+  <div class="releve">
+    <div class="regle" aria-hidden="true"></div>
+    <p class="cartouche">Relevé de mesure</p>
+    <h2 id="winT">Lumière rétablie</h2>
+    <div class="stars" id="winS" role="img"><i></i><i></i><i></i></div>
+    <div class="regle" aria-hidden="true"></div>
+    <div class="info" id="winI"></div>
+    <button class="btn main" id="bNext"><i class="in"></i><span class="lame">Niveau suivant</span><i class="out"><i></i></i></button>
+    <button class="btn" id="bWinMenu"><i class="in"></i><span class="lame">Niveaux</span><i class="out"></i></button>
+  </div>
 </div>
 
 <div class="scr hide" id="help" role="dialog" aria-labelledby="helpT">
-  <div class="card" id="helpCard" tabindex="-1">
-    <h2 id="helpT">Comment jouer</h2>
+  <div class="notice" id="helpCard" tabindex="-1">
+    <div class="regle" aria-hidden="true"></div>
+    <p class="cartouche">Mode d’emploi du banc</p>
+    <h2 id="helpT">Notice</h2>
     <div class="row"><canvas data-p="src"></canvas><div><b>Source</b> — émet un rayon de lumière colorée.</div></div>
     <div class="row"><canvas data-p="crys"></canvas><div><b>Cristal</b> — s’illumine quand il reçoit <i>exactement</i> sa couleur. Les couleurs s’additionnent : rouge + vert = jaune, rouge + bleu = magenta, vert + bleu = cyan, les trois = blanc.</div></div>
     <div class="row"><canvas data-p="mir"></canvas><div><b>Miroir</b> — renvoie la lumière à angle droit. Touche-le pour le faire pivoter.</div></div>
@@ -58,11 +92,11 @@
     <div class="row"><canvas data-p="pri"></canvas><div><b>Prisme</b> — décompose la lumière : le rouge part à gauche, le vert tout droit, le bleu à droite. Il n’accepte la lumière que par l’arrière.</div></div>
     <div class="row"><canvas data-p="flt"></canvas><div><b>Filtre</b> — ne laisse passer que sa couleur.</div></div>
     <div class="row"><canvas data-p="dark"></canvas><div><b>Cristal d’ombre</b> — doit rester dans le noir.</div></div>
-    <div class="row" style="border-top:1px solid rgba(255,255,255,.06)"><div>Fais glisser les pièces depuis la réserve vers le plateau. Touche une pièce posée pour la tourner, fais-la glisser hors du plateau pour la reprendre.</div></div>
+    <div class="row"><div>Fais glisser les pièces depuis la réserve vers le plateau. Touche une pièce posée pour la tourner, fais-la glisser hors du plateau pour la reprendre.</div></div>
     <div class="row"><div><b>Au clavier</b> — flèches pour viser une case, <kbd>1</kbd> à <kbd>9</kbd> pour prendre une pièce de la réserve, <kbd>Entrée</kbd> pour la poser ou tourner la pièce visée, <kbd>Suppr</kbd> pour la reprendre, <kbd>H</kbd> indice, <kbd>R</kbd> recommencer, <kbd>Ctrl</kbd>+<kbd>Z</kbd> annuler, <kbd>Échap</kbd> pour lâcher ou fermer.</div></div>
     <div class="row"><div><b>À la manette</b> — croix ou stick pour viser, <kbd>A</kbd> poser ou tourner, <kbd>LB</kbd> / <kbd>RB</kbd> choisir une pièce, <kbd>X</kbd> la reprendre, <kbd>Y</kbd> indice, <kbd>Select</kbd> annuler, <kbd>Start</kbd> niveaux, <kbd>B</kbd> lâcher ou fermer.</div></div>
     <div class="row"><div>Ta partie est gardée : quitte un niveau quand tu veux, tu le retrouveras où tu l’as laissé.</div></div>
-    <button class="btn main" id="bHelpOk">Compris</button>
+    <button class="btn main" id="bHelpOk"><i class="in"></i><span class="lame">Compris</span><i class="out"><i></i></i></button>
   </div>
 </div>
 

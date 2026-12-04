@@ -10,7 +10,6 @@ import { cellCenter } from './layout';
 import { burst, drawMotes, drawParticles, spawn } from './particles';
 import { drawPiece } from './pieces';
 import { etat, stepReveal } from './state';
-import { drawTitleBeams } from './title';
 
 /** Durée d'affichage d'un indice (s). */
 export const HINT_SECONDS = 6;
@@ -119,7 +118,6 @@ function frame(now: number): void {
   ctx.setTransform(etat.DPR, 0, 0, etat.DPR, 0, 0);
   drawBg(ctx, cv.width, cv.height, etat.DPR, etat.VW, etat.VH, etat.li);
   drawMotes(ctx, dt, etat.T, etat.VW, etat.VH);
-  if (etat.mode === 'title' || !etat.puzzle) drawTitleBeams(ctx, dt, etat.VW, etat.VH);
   if (etat.puzzle && etat.mode === 'play') drawPlay(dt);
   drawParticles(ctx, dt);
   raf = requestAnimationFrame(frame);

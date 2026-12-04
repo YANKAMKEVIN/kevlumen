@@ -44,18 +44,18 @@ function hexPath(c: Ctx, x: number, y: number, r: number, rot = 0): void {
 /** Halo doux sous une pièce mobile. */
 function baseGlow(c: Ctx, s: number, alpha: number): void {
   const bg = c.createRadialGradient(0, 0, 0, 0, 0, s * .42);
-  bg.addColorStop(0, `rgba(190,170,255,${alpha})`); bg.addColorStop(1, 'rgba(190,170,255,0)');
+  bg.addColorStop(0, `rgba(255,255,255,${alpha})`); bg.addColorStop(1, 'rgba(255,255,255,0)');
   c.fillStyle = bg; c.beginPath(); c.arc(0, 0, s * .42, 0, TAU); c.fill();
 }
 
 function drawWall(c: Ctx, s: number): void {
   const p = s * .06, w = s - p * 2;
-  const gr = c.createLinearGradient(0, -w / 2, 0, w / 2); gr.addColorStop(0, '#251d42'); gr.addColorStop(1, '#0e0a1d');
+  const gr = c.createLinearGradient(0, -w / 2, 0, w / 2); gr.addColorStop(0, '#26262b'); gr.addColorStop(1, '#101013');
   rr(c, -w / 2, -w / 2, w, w, s * .14); c.fillStyle = gr; c.fill();
-  c.strokeStyle = 'rgba(160,130,255,.16)'; c.lineWidth = 1; c.stroke();
+  c.strokeStyle = 'rgba(255,255,255,.2)'; c.lineWidth = 1; c.stroke();
   c.beginPath(); c.moveTo(-w / 2 + s * .16, -w / 2 + 1.5); c.lineTo(w / 2 - s * .16, -w / 2 + 1.5); c.strokeStyle = 'rgba(255,255,255,.12)'; c.stroke();
   // facettes
-  c.strokeStyle = 'rgba(140,110,230,.07)'; c.beginPath();
+  c.strokeStyle = 'rgba(255,255,255,.07)'; c.beginPath();
   c.moveTo(-w / 2 + s * .2, w / 2 - s * .15); c.lineTo(0, -w * .05); c.lineTo(w / 2 - s * .12, w / 3); c.stroke();
 }
 
@@ -63,12 +63,12 @@ function drawSource(c: Ctx, g: PieceLook, x: number, s: number, t: number): void
   const a = g.a || 0, col = g.c ?? 7;
   c.rotate(a);
   // buse
-  const ng = c.createLinearGradient(0, -s * .11, 0, s * .11); ng.addColorStop(0, '#8c86a8'); ng.addColorStop(.5, '#e8e4ff'); ng.addColorStop(1, '#56506e');
+  const ng = c.createLinearGradient(0, -s * .11, 0, s * .11); ng.addColorStop(0, '#8e8e96'); ng.addColorStop(.5, '#f2f2f4'); ng.addColorStop(1, '#56565e');
   rr(c, s * .12, -s * .1, s * .34, s * .2, s * .05); c.fillStyle = ng; c.fill();
   c.fillStyle = rgba(col, .9); c.fillRect(s * .42, -s * .06, s * .04, s * .12);
   c.rotate(-a);
-  const bg = c.createRadialGradient(-s * .08, -s * .1, s * .02, 0, 0, s * .32); bg.addColorStop(0, '#5a5280'); bg.addColorStop(1, '#16122a');
-  c.beginPath(); c.arc(0, 0, s * .3, 0, TAU); c.fillStyle = bg; c.fill(); c.strokeStyle = 'rgba(220,210,255,.35)'; c.lineWidth = 1.5; c.stroke();
+  const bg = c.createRadialGradient(-s * .08, -s * .1, s * .02, 0, 0, s * .32); bg.addColorStop(0, '#5c5c66'); bg.addColorStop(1, '#151518');
+  c.beginPath(); c.arc(0, 0, s * .3, 0, TAU); c.fillStyle = bg; c.fill(); c.strokeStyle = 'rgba(255,255,255,.4)'; c.lineWidth = 1.5; c.stroke();
   c.globalCompositeOperation = 'lighter';
   const pu = .75 + .25 * Math.sin(t * 3 + x * .01);
   const og = c.createRadialGradient(0, 0, 0, 0, 0, s * .42);
@@ -83,9 +83,9 @@ function drawSource(c: Ctx, g: PieceLook, x: number, s: number, t: number): void
 
 function drawMirror(c: Ctx, g: PieceLook, s: number, opt: PieceOpts, t: number): void {
   if (opt.ring) {
-    c.strokeStyle = 'rgba(200,190,255,.22)'; c.lineWidth = 1.2; c.setLineDash([3, 5]);
+    c.strokeStyle = 'rgba(255,255,255,.26)'; c.lineWidth = 1.2; c.setLineDash([3, 5]);
     c.beginPath(); c.arc(0, 0, s * .43, 0, TAU); c.stroke(); c.setLineDash([]);
-    c.fillStyle = 'rgba(200,190,255,.35)';
+    c.fillStyle = 'rgba(255,255,255,.38)';
     for (const k of [0, 1]) { const aa = k * Math.PI + t * .25; c.beginPath(); c.arc(Math.cos(aa) * s * .43, Math.sin(aa) * s * .43, 1.8, 0, TAU); c.fill(); }
   }
   if (opt.base) baseGlow(c, s, .13);
@@ -178,13 +178,13 @@ function drawDark(c: Ctx, s: number, opt: PieceOpts, t: number): void {
     c.translate(Math.sin(t * 50) * 1.2, 0);
   }
   c.beginPath(); c.moveTo(0, -r * 1.15); c.lineTo(r * .85, 0); c.lineTo(0, r * 1.15); c.lineTo(-r * .85, 0); c.closePath();
-  const dg = c.createLinearGradient(-r, -r, r, r); dg.addColorStop(0, '#2a2140'); dg.addColorStop(1, '#050308');
+  const dg = c.createLinearGradient(-r, -r, r, r); dg.addColorStop(0, '#2a2a30'); dg.addColorStop(1, '#050506');
   c.fillStyle = dg; c.fill();
-  c.strokeStyle = hit ? 'rgba(255,80,110,.95)' : 'rgba(170,120,255,.55)'; c.lineWidth = 1.6; c.stroke();
-  c.strokeStyle = 'rgba(200,170,255,.18)'; c.lineWidth = 1;
+  c.strokeStyle = hit ? 'rgba(255,80,110,.95)' : 'rgba(255,255,255,.5)'; c.lineWidth = 1.6; c.stroke();
+  c.strokeStyle = 'rgba(255,255,255,.18)'; c.lineWidth = 1;
   c.beginPath(); c.moveTo(0, -r * 1.15); c.lineTo(0, r * 1.15); c.moveTo(-r * .85, 0); c.lineTo(r * .85, 0); c.stroke();
   if (!hit) {
-    c.fillStyle = 'rgba(200,170,255,.5)'; c.globalAlpha *= .5 + .5 * Math.sin(t * 1.3);
+    c.fillStyle = 'rgba(255,255,255,.5)'; c.globalAlpha *= .5 + .5 * Math.sin(t * 1.3);
     c.beginPath(); c.arc(0, 0, 1.6, 0, TAU); c.fill();
   }
 }
