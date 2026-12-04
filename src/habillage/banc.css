@@ -1,0 +1,72 @@
+/* Le banc d'optique : la matière, le lettrage et les pièces communes à tous les écrans.
+   Matière : table optique noire mate, percée d'une grille de trous, bordée de réglets gravés.
+   Code couleur (spectre du prisme) : blanc = lumière incidente, action principale ; bleu = se repérer
+   (niveaux, notice, focus) ; jaune = indice et raies gagnées ; rouge = recommencer, erreur. */
+@font-face{font-family:"Syncopate";font-style:normal;font-weight:400;font-display:swap;src:url(../assets/fonts/syncopate-latin-400.woff2) format("woff2")}
+@font-face{font-family:"Syncopate";font-style:normal;font-weight:700;font-display:swap;src:url(../assets/fonts/syncopate-latin-700.woff2) format("woff2")}
+:root{color-scheme:dark;
+  --noir:#0B0B0D;--blanc:#FFFFFF;--rouge:#FF4D6D;--jaune:#FFD23F;--bleu:#3DA5FF;
+  --dim:rgba(255,255,255,.7);--trait:rgba(255,255,255,.18);--plaque:#141417;
+  --titre:"Syncopate","Outfit",system-ui,sans-serif;
+  /* trous de la table optique, tous les 24 px */
+  --table:radial-gradient(circle,rgba(255,255,255,.1) 0 1px,transparent 1.6px) 0 0/24px 24px var(--noir);
+  /* graduations d'un réglet : un trait court tous les 8 px, un long tous les 40 px */
+  --grad:linear-gradient(90deg,rgba(255,255,255,.6) 1px,transparent 1px) 0 100%/40px 100% repeat-x,
+    linear-gradient(90deg,rgba(255,255,255,.32) 1px,transparent 1px) 0 100%/8px 50% repeat-x}
+
+/* Réglet gravé : borde les panneaux et sert de rail au montage. Purement décoratif. */
+.regle{height:11px;background:var(--grad);border-bottom:1px solid rgba(255,255,255,.5);pointer-events:none}
+/* Cartouche : petite mention gravée au-dessus d'un titre */
+.cartouche{margin:10px 0 0;font:500 12px/1.3 "Outfit",system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--dim)}
+.small{font-size:13px;color:var(--dim)}
+
+/* Bouton « rayon réfracté » : un rayon blanc arrive de la gauche, traverse une lame de verre à faces
+   parallèles (le libellé) et ressort décalé, dans sa teinte. Le bouton principal est la lame éclairée :
+   il disperse la lumière en trois raies. Toute la ligne est touchable (56 px de haut). */
+.btn{--c:var(--bleu);position:relative;display:flex;align-items:stretch;width:100%;min-height:56px;padding:5px 0;
+  font:700 13px/1.1 var(--titre);letter-spacing:.14em;text-transform:uppercase;color:var(--blanc);text-align:center}
+.btn .in,.btn .out{position:relative;flex:0 0 46px;pointer-events:none}
+.btn .out{flex-basis:64px;overflow:hidden}
+.btn .in::before{content:"";position:absolute;left:0;right:-9px;top:calc(38% - 1px);height:2px;background:linear-gradient(90deg,rgba(255,255,255,0),#fff 70%);opacity:.8;transition:opacity .2s}
+.btn .lame{position:relative;isolation:isolate;flex:1;display:grid;place-items:center;padding:6px 26px;
+  clip-path:polygon(13px 0,100% 0,calc(100% - 13px) 100%,0 100%);background:rgba(255,255,255,.62);transition:transform .12s,background .2s}
+.btn .lame::before{content:"";position:absolute;inset:1.5px 2px;z-index:-1;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);
+  background:linear-gradient(100deg,#1d1d21,#101013 55%,#19191d)}
+.btn .out::before{content:"";position:absolute;left:-9px;right:0;top:calc(62% - 1px);height:2px;background:linear-gradient(90deg,var(--c) 30%,rgba(11,11,13,0));opacity:.9;transition:opacity .2s}
+.btn.main{--c:var(--jaune);color:var(--noir)}
+.btn.main .lame{background:var(--blanc)}
+.btn.main .lame::before{display:none}
+/* la dispersion : rouge peu dévié, bleu très dévié */
+.btn.main .out::after{content:"";position:absolute;left:-9px;top:calc(62% - 1px);width:120%;height:2px;transform-origin:0 50%;
+  transform:rotate(15deg);background:linear-gradient(90deg,var(--bleu) 30%,rgba(11,11,13,0) 85%)}
+.btn.main .out i{position:absolute;left:-9px;top:calc(62% - 1px);width:120%;height:2px;transform-origin:0 50%;
+  transform:rotate(-15deg);background:linear-gradient(90deg,var(--rouge) 30%,rgba(11,11,13,0) 85%)}
+.btn:hover .lame{background:var(--blanc)}
+.btn:hover .in::before,.btn:hover .out::before,.btn:focus-visible .in::before,.btn:focus-visible .out::before{opacity:1}
+.btn:active .lame{transform:translateX(3px)}
+/* Mouvement signature : un éclat de lumière parcourt le rayon incident, puis la lame disperse. */
+.btn.main .in::after,.faisceau::after{content:"";position:absolute;left:0;top:calc(38% - 2px);width:100%;height:4px;
+  background:linear-gradient(90deg,rgba(255,255,255,0),#fff,rgba(255,255,255,0)) 0 0/26px 100% no-repeat;
+  transform:translateX(-30px);opacity:0;animation:eclat 4.2s cubic-bezier(.5,0,.6,1) infinite}
+@keyframes eclat{0%{transform:translateX(-30px);opacity:0}8%{opacity:1}34%{transform:translateX(100%);opacity:1}36%,100%{transform:translateX(100%);opacity:0}}
+
+/* Touche carrée de la barre du haut et des retours : plaque noire, trait blanc, liseré bas dans sa teinte. */
+.ib{--c:var(--blanc);position:relative;flex:none;width:48px;height:48px;display:grid;place-items:center;border-radius:2px;
+  background:var(--noir);border:1px solid rgba(255,255,255,.26);transition:transform .12s,border-color .2s}
+.ib::after{content:"";position:absolute;left:-1px;right:-1px;bottom:-1px;height:3px;background:var(--c);pointer-events:none}
+.ib:hover{border-color:rgba(255,255,255,.6)}
+.ib:active{transform:translateY(2px)}
+.ib svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:square;stroke-linejoin:miter;pointer-events:none}
+
+/* Interrupteur : un curseur sur son réglet (« Effets réduits ») */
+.chip{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:48px;padding:6px 0;
+  font-size:14px;color:var(--dim);text-align:left;border-top:1px solid var(--trait)}
+.chip b{font-weight:500;color:var(--blanc)}
+.chip .curseur{position:relative;flex:none;width:46px;height:20px;background:var(--grad);border-bottom:1px solid rgba(255,255,255,.5);pointer-events:none}
+.chip .curseur::after{content:"";position:absolute;left:0;top:1px;width:12px;height:18px;background:var(--blanc);transition:transform .18s}
+.chip[aria-checked=true] .curseur::after{transform:translateX(34px);background:var(--bleu)}
+.chip:hover{color:var(--blanc)}
+
+kbd{font:500 12px "Outfit",system-ui;padding:1px 6px;border-radius:2px;border:1px solid rgba(255,255,255,.3);background:var(--plaque);color:var(--blanc)}
+.btn:focus-visible,.ib:focus-visible,.lb:focus-visible,.chip:focus-visible{outline:2px solid var(--bleu);outline-offset:3px}
+.btn:focus-visible{outline-offset:-2px}

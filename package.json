@@ -16,7 +16,8 @@
     "partie": "node tests/e2e/partie.mjs",
     "clavier": "node tests/e2e/clavier.mjs",
     "manette": "node tests/e2e/manette.mjs",
-    "e2e": "npm run smoke && npm run partie && npm run clavier && npm run manette",
+    "habillage": "node tests/e2e/habillage.mjs",
+    "e2e": "npm run smoke && npm run partie && npm run clavier && npm run manette && npm run habillage",
     "check": "npm run typecheck && npm test && npm run build && npm run e2e",
     "niveaux": "vite-node outils/fabriquer.ts",
     "niveaux:verifier": "vite-node outils/verifier.ts",
@@ -32,7 +33,6 @@
   },
   "devDependencies": {
     "@capacitor/cli": "8.6.3",
-    "@fontsource/cormorant-garamond": "5.2.8",
     "@fontsource/outfit": "5.2.8",
     "@types/node": "22.18.0",
     "@vitest/coverage-v8": "3.2.4",

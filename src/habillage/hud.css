@@ -1,0 +1,28 @@
+/* En jeu : la barre du haut est un réglet du banc (touches carrées, nom du niveau gravé, graduations),
+   la consigne est une étiquette de montage à liseré bleu. Rien d'autre ne recouvre le plateau. */
+.haut{position:fixed;left:0;right:0;top:0;z-index:5;display:flex;flex-direction:column;pointer-events:none}
+.hud{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;background:var(--noir);border-bottom:1px solid rgba(255,255,255,.5);
+  padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left))}
+.hud>*{pointer-events:auto}
+.grp{display:flex;gap:8px;margin-left:auto}
+#bMenu{--c:var(--bleu)}
+#bReset{--c:var(--rouge)}
+#bHint{--c:var(--jaune)}
+/* nom du niveau, puis les graduations jusqu'au bord */
+.hud .ttl{order:5;flex:0 0 100%;display:flex;align-items:flex-end;gap:10px;height:22px;pointer-events:none;white-space:nowrap}
+.ttl span{flex:none;font-size:12px;line-height:18px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+.ttl b{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;font:700 12px/18px var(--titre);letter-spacing:.1em;text-transform:uppercase}
+.ttl::after{content:"";flex:1 0 24px;align-self:stretch;background:var(--grad);opacity:.8}
+
+#tip{align-self:center;margin:8px 12px 0;max-width:min(560px,calc(100vw - 24px));padding:8px 14px 9px 12px;
+  background:rgba(11,11,13,.94);border:1px solid var(--trait);border-left:3px solid var(--bleu);border-radius:1px;
+  font-size:14px;line-height:1.4;color:var(--blanc);text-align:left;transition:opacity .5s;pointer-events:none}
+#tip:empty{display:none}
+
+/* Écran large : une seule ligne, le nom du niveau entre les touches */
+@media (min-width:600px){
+  .hud{flex-wrap:nowrap;padding-bottom:8px}
+  .hud .ttl{order:0;flex:1 1 0;height:auto;align-items:center;padding:0 8px}
+  .ttl::after{align-self:flex-end;height:12px}
+  .grp{margin-left:0}
+}
