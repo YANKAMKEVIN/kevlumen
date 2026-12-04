@@ -62,7 +62,7 @@ try {
   await page.goto(URL);
 
   // --- écrans au clavier ---
-  check(await focused(page) === 'bPlay', 'écran titre : le focus est sur « Jouer »');
+  check(await focused(page) === 'bPlay', 'écran titre : le focus est sur « Allumer »');
   await page.keyboard.press('Tab'); await page.keyboard.press('Tab');
   check(await focused(page) === 'bHelp', 'Tab parcourt les boutons de l\'écran titre');
   await page.keyboard.press('Enter'); await shown(page, 'help');
@@ -79,7 +79,7 @@ try {
   // --- jeu complet au clavier ---
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => __kl.L && __kl.lay.slots.length > 0);
-  check(await focused(page) === 'c', 'Entrée sur « Jouer » : le plateau a le focus');
+  check(await focused(page) === 'c', 'Entrée sur « Allumer » : le plateau a le focus');
   check((await kb(page)).on, 'le curseur du clavier apparaît sur le plateau');
   check(/^Niveau 1, Première lueur\..*colonne/is.test(await page.locator('#sr').innerText()), 'le niveau puis la case visée sont annoncés aux lecteurs d\'écran');
   await page.keyboard.press('ArrowLeft');

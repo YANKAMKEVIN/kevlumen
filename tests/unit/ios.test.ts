@@ -50,7 +50,7 @@ describe('appli iOS', () => {
 
   it("les marges de l'encoche et de la barre d'accueil sont respectées par l'interface", () => {
     expect(read('index.html')).toMatch(/viewport-fit=cover/);
-    const css = read('src/style.css');
+    const css = ['src/style.css', 'src/habillage/menus.css', 'src/habillage/hud.css'].map(read).join('\n');
     expect(css).toMatch(/env\(safe-area-inset-(top|left)/);
     expect(css).toMatch(/env\(safe-area-inset-(bottom|right)/);
   });
