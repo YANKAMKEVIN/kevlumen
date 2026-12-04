@@ -2,23 +2,27 @@
 import type { Puzzle } from '../engine/puzzle';
 import type { Hint, Trace, TraySlot } from '../engine/types';
 import { angFor } from './anim';
-import { TAU } from './color';
 import type { Layout } from './layout';
 import { drawPiece, rr } from './pieces';
+import { BANC, TABLE } from './theme';
 
 export function drawBoard(ctx: CanvasRenderingContext2D, lay: Layout, W: number, H: number, hover: number): void {
   const { cs, ox, oy } = lay;
   ctx.save();
-  rr(ctx, ox - 10, oy - 10, W * cs + 20, H * cs + 20, 22);
-  ctx.fillStyle = 'rgba(18,14,38,.55)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = 1; ctx.stroke();
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    rr(ctx, ox + x * cs + 3, oy + y * cs + 3, cs - 6, cs - 6, cs * .16);
-    ctx.fillStyle = (x + y) % 2 ? 'rgba(255,255,255,.028)' : 'rgba(255,255,255,.04)'; ctx.fill();
-  }
+  // table optique : plaque noire mate, lignes gravées, un trou à chaque croisement
+  const m = 10, bw = W * cs, bh = H * cs;
+  rr(ctx, ox - m, oy - m, bw + m * 2, bh + m * 2, TABLE.coin);
+  ctx.fillStyle = TABLE.plaque; ctx.fill(); ctx.strokeStyle = TABLE.bord; ctx.lineWidth = 1; ctx.stroke();
+  ctx.beginPath();
+  for (let x = 0; x <= W; x++) { ctx.moveTo(ox + x * cs + .5, oy); ctx.lineTo(ox + x * cs + .5, oy + bh); }
+  for (let y = 0; y <= H; y++) { ctx.moveTo(ox, oy + y * cs + .5); ctx.lineTo(ox + bw, oy + y * cs + .5); }
+  ctx.strokeStyle = TABLE.ligne; ctx.stroke();
+  ctx.fillStyle = TABLE.trou;
+  for (let y = 0; y <= H; y++) for (let x = 0; x <= W; x++) ctx.fillRect(ox + x * cs - 1, oy + y * cs - 1, 3, 3);
   if (hover >= 0) {
     const x = hover % W, y = (hover / W) | 0;
-    rr(ctx, ox + x * cs + 3, oy + y * cs + 3, cs - 6, cs - 6, cs * .16);
-    ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.fill();
+    ctx.fillStyle = TABLE.survol; ctx.fillRect(ox + x * cs + 2, oy + y * cs + 2, cs - 4, cs - 4);
+    ctx.strokeStyle = BANC.blanc; ctx.lineWidth = 1.5; ctx.strokeRect(ox + x * cs + 2, oy + y * cs + 2, cs - 4, cs - 4);
   }
   ctx.restore();
 }
@@ -50,43 +54,48 @@ export function drawTray(ctx: CanvasRenderingContext2D, lay: Layout, tray: TrayS
   ctx.save();
   const s0 = lay.slots[0], sl = lay.slots[lay.slots.length - 1], padd = 14;
   const x0 = s0.x - s0.s / 2 - padd, y0 = s0.y - s0.s / 2 - padd, x1 = sl.x + sl.s / 2 + padd, y1 = sl.y + sl.s / 2 + padd;
-  rr(ctx, x0, y0, x1 - x0, y1 - y0, 22); ctx.fillStyle = 'rgba(22,17,44,.6)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.1)'; ctx.lineWidth = 1; ctx.stroke();
+  // la réserve : un rail du banc, gradué sur son bord, où attendent les pièces
+  rr(ctx, x0, y0, x1 - x0, y1 - y0, TABLE.coin); ctx.fillStyle = TABLE.plaque; ctx.fill(); ctx.strokeStyle = TABLE.bord; ctx.lineWidth = 1; ctx.stroke();
+  ctx.fillStyle = TABLE.trou;
+  if (lay.tray.vert) for (let y = y0 + 8; y < y1 - 2; y += 8) ctx.fillRect(x0 + 1, y, (y - y0) % 40 === 8 ? 7 : 4, 1);
+  else for (let x = x0 + 8; x < x1 - 2; x += 8) ctx.fillRect(x, y0 + 1, 1, (x - x0) % 40 === 8 ? 7 : 4);
   ctx.font = '600 12px Outfit,system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   for (const s of lay.slots) {
     const tp = tray[s.i];
     if (!tp) continue;
-    rr(ctx, s.x - s.s / 2, s.y - s.s / 2, s.s, s.s, 16);
-    ctx.fillStyle = tp.n ? 'rgba(255,255,255,.06)' : 'rgba(255,255,255,.02)'; ctx.fill();
-    ctx.strokeStyle = tp.n ? 'rgba(255,255,255,.16)' : 'rgba(255,255,255,.05)'; ctx.stroke();
+    rr(ctx, s.x - s.s / 2, s.y - s.s / 2, s.s, s.s, TABLE.coin);
+    ctx.fillStyle = tp.n ? 'rgba(255,255,255,.07)' : 'rgba(255,255,255,.02)'; ctx.fill();
+    ctx.strokeStyle = tp.n ? 'rgba(255,255,255,.3)' : 'rgba(255,255,255,.08)'; ctx.stroke();
     ctx.globalAlpha = tp.n ? 1 : .22;
     drawPiece(ctx, { t: tp.t, o: 0, c: tp.c, a: angFor({ t: tp.t, o: 0 }) }, s.x, s.y, s.s * .92, {}, t);
     ctx.globalAlpha = 1;
     if (s.i === held) {
-      rr(ctx, s.x - s.s / 2 - 4, s.y - s.s / 2 - 4, s.s + 8, s.s + 8, 19);
+      rr(ctx, s.x - s.s / 2 - 4, s.y - s.s / 2 - 4, s.s + 8, s.s + 8, TABLE.coin + 2);
       ctx.strokeStyle = KB_COLOR; ctx.lineWidth = 2.5; ctx.stroke(); ctx.lineWidth = 1;
     }
     if (keys && s.i < 9) {
-      ctx.fillStyle = 'rgba(185,168,255,.9)'; ctx.fillText(String(s.i + 1), s.x - s.s / 2 + 10, s.y + s.s / 2 - 9);
+      ctx.fillStyle = KB_COLOR; ctx.fillText(String(s.i + 1), s.x - s.s / 2 + 10, s.y + s.s / 2 - 9);
     }
     if (tp.n > 0) {
       const bx = s.x + s.s / 2 - 6, by = s.y - s.s / 2 + 6;
-      ctx.fillStyle = '#efeaff'; ctx.beginPath(); ctx.arc(bx, by, 10, 0, TAU); ctx.fill();
-      ctx.fillStyle = '#14102a'; ctx.fillText(String(tp.n), bx, by + .5);
+      // étiquette carrée du nombre de pièces restantes
+      ctx.fillStyle = BANC.blanc; ctx.fillRect(bx - 10, by - 10, 20, 20);
+      ctx.fillStyle = BANC.noir; ctx.fillText(String(tp.n), bx, by + .5);
     }
   }
   ctx.restore();
 }
 
 /** Couleur du curseur clavier (accent de l'interface). */
-export const KB_COLOR = '#b9a8ff';
+export const KB_COLOR = BANC.bleu;
 
 /** Curseur du clavier sur une case : double cadre lumineux qui respire doucement. */
 export function drawCursor(ctx: CanvasRenderingContext2D, x: number, y: number, cs: number, t: number): void {
   const p = .5 + .5 * Math.sin(t * 4);
   ctx.save();
-  rr(ctx, x - cs / 2 + 1, y - cs / 2 + 1, cs - 2, cs - 2, cs * .2);
+  rr(ctx, x - cs / 2 + 1, y - cs / 2 + 1, cs - 2, cs - 2, TABLE.coin);
   ctx.strokeStyle = KB_COLOR; ctx.globalAlpha = .75 + .25 * p; ctx.lineWidth = 3; ctx.stroke();
-  rr(ctx, x - cs / 2 + 5, y - cs / 2 + 5, cs - 10, cs - 10, cs * .16);
+  rr(ctx, x - cs / 2 + 5, y - cs / 2 + 5, cs - 10, cs - 10, TABLE.coin);
   ctx.strokeStyle = '#ffffff'; ctx.globalAlpha = .35; ctx.lineWidth = 1; ctx.stroke();
   ctx.restore();
 }
@@ -95,15 +104,15 @@ export function drawCursor(ctx: CanvasRenderingContext2D, x: number, y: number, 
 export function drawHint(ctx: CanvasRenderingContext2D, h: Hint, x: number, y: number, cs: number, t: number): void {
   const p = .5 + .5 * Math.sin(t * 6);
   ctx.save();
-  ctx.strokeStyle = `rgba(255,230,140,${(.5 + .4 * p).toFixed(3)})`; ctx.lineWidth = 2; ctx.setLineDash([6, 5]); ctx.lineDashOffset = -t * 20;
-  rr(ctx, x - cs / 2 + 4, y - cs / 2 + 4, cs - 8, cs - 8, cs * .18); ctx.stroke();
+  ctx.strokeStyle = `rgba(255,210,63,${(.6 + .4 * p).toFixed(3)})`; ctx.lineWidth = 2; ctx.setLineDash([6, 5]); ctx.lineDashOffset = -t * 20;
+  rr(ctx, x - cs / 2 + 4, y - cs / 2 + 4, cs - 8, cs - 8, TABLE.coin); ctx.stroke();
   ctx.restore();
   ctx.save();
   if (!h.remove && h.t) {
     ctx.globalAlpha = .45 + .25 * p;
     drawPiece(ctx, { t: h.t, o: h.o, c: h.c, a: angFor({ t: h.t, o: h.o }) }, x, y, cs, {}, t);
   } else {
-    ctx.strokeStyle = `rgba(255,120,140,${(.6 + .3 * p).toFixed(3)})`; ctx.lineWidth = 3;
+    ctx.strokeStyle = `rgba(255,77,109,${(.7 + .3 * p).toFixed(3)})`; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(x - cs * .2, y - cs * .2); ctx.lineTo(x + cs * .2, y + cs * .2);
     ctx.moveTo(x + cs * .2, y - cs * .2); ctx.lineTo(x - cs * .2, y + cs * .2); ctx.stroke();
   }

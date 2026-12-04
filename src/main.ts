@@ -1,14 +1,15 @@
 /** Point d'entrée : démarrage, boucle d'affichage, pause quand l'onglet est caché. */
-// Polices embarquées (sous-ensemble latin, licence SIL OFL) : le jeu s'affiche pareil hors ligne,
-// dans l'appli Android comme dans le navigateur, sans requête vers un service tiers.
-import '@fontsource/cormorant-garamond/latin-500.css';
-import '@fontsource/cormorant-garamond/latin-600.css';
-import '@fontsource/cormorant-garamond/latin-500-italic.css';
-import '@fontsource/outfit/latin-300.css';
+// Polices embarquées (sous-ensemble latin) : le jeu s'affiche pareil hors ligne, dans l'appli comme dans
+// le navigateur, sans requête vers un service tiers. Outfit (texte, SIL OFL) vient de @fontsource ;
+// Syncopate (titres, Apache 2.0) est dans src/assets/fonts avec sa licence, déclarée dans banc.css.
 import '@fontsource/outfit/latin-400.css';
 import '@fontsource/outfit/latin-500.css';
 import '@fontsource/outfit/latin-600.css';
 import './style.css';
+import './habillage/banc.css';
+import './habillage/titre.css';
+import './habillage/menus.css';
+import './habillage/hud.css';
 import { Snd } from './app/audio';
 import { loadArt } from './app/art';
 import { resize } from './app/game';

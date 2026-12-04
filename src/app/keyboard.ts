@@ -133,7 +133,7 @@ function remove(): void {
 /**
  * Dernière façon de jouer : clavier (true) ou souris/doigt (false). Le curseur du clavier ne
  * s'affiche à l'arrivée du focus sur le plateau que si le joueur vient du clavier : `:focus-visible`
- * seul ne suffit pas, il reste vrai quand on clique « Jouer » ou « Niveau suivant » (le focus y
+ * seul ne suffit pas, il reste vrai quand on clique « Allumer » ou « Niveau suivant » (le focus y
  * avait été mis par le jeu), et le curseur apparaissait alors sous la souris ou le doigt.
  */
 let viaClavier = false;
@@ -185,7 +185,7 @@ export function initKeyboard(): void {
   window.addEventListener('keydown', e => { if (!MODIFIERS.has(e.key)) viaClavier = true; }, true);
   window.addEventListener('pointerdown', () => { viaClavier = false; }, true);
   window.addEventListener('keydown', onKey);
-  // arrivée sur le plateau au clavier (Tab, ou Entrée sur « Jouer ») : le curseur apparaît (pas après un clic)
+  // arrivée sur le plateau au clavier (Tab, ou Entrée sur « Allumer ») : le curseur apparaît (pas après un clic)
   cv.addEventListener('focus', () => {
     if (etat.mode === 'play' && !screenOpen() && viaClavier && cv.matches(':focus-visible')) { showCursor(); preview(); }
   });

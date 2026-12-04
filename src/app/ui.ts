@@ -1,4 +1,4 @@
-/** Écrans (titre, niveaux, victoire, aide) et boutons. */
+/** Écrans (titre, niveaux, victoire, notice) et boutons. L'habillage est dans src/habillage (CSS). */
 import { CHAPTERS, LEVELS } from '../engine/levels';
 import { maxUnlocked, nextUnfinished, totals } from '../engine/progress';
 import { cv } from '../view/canvas';
@@ -79,6 +79,11 @@ export function startLevel(i: number): void {
 const LOCK_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">'
   + '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 
+/** « 1 raie », « 2 raies » : les étoiles d'un niveau sont les raies du spectre qu'il a allumées. */
+const compte = (n: number, mot: string): string => `${n} ${mot}${n > 1 ? 's' : ''}`;
+/** Les trois raies d'un niveau (rouge, jaune, bleu), allumées jusqu'à `n`. */
+const raies = (n: number): string => [0, 1, 2].map(k => `<i${k < n ? ' class="on"' : ''}></i>`).join('');
+
 function levelButton(i: number, unlocked: boolean, current: boolean): HTMLButtonElement {
   const bt = document.createElement('button');
   const st = save.done[i] || 0;
@@ -89,8 +94,8 @@ function levelButton(i: number, unlocked: boolean, current: boolean): HTMLButton
     bt.innerHTML = LOCK_SVG;
     bt.setAttribute('aria-label', `Niveau ${i + 1}, verrouillé`);
   } else {
-    bt.innerHTML = `${i + 1}<span class="st">${st ? '★'.repeat(st) + '<span class="off">' + '★'.repeat(3 - st) + '</span>' : ''}</span>`;
-    bt.setAttribute('aria-label', `Niveau ${i + 1}, ${LEVELS[i].name}${st ? `, ${st} étoile${st > 1 ? 's' : ''}` : ''}`);
+    bt.innerHTML = `${i + 1}<span class="st" aria-hidden="true">${raies(st)}</span>`;
+    bt.setAttribute('aria-label', `Niveau ${i + 1}, ${LEVELS[i].name}${st ? `, ${compte(st, 'raie')}` : ''}`);
     bt.title = LEVELS[i].name;
   }
   bt.onclick = () => { Snd.init(); startLevel(i); };
@@ -103,12 +108,12 @@ function openSelect(): void {
   const ch = $('chaps'); ch.innerHTML = '';
   const mu = maxUnlocked(save, LEVELS.length), nu = nextUnfinished(save, LEVELS.length);
   const { done, stars } = totals(save);
-  $('selProg').textContent = `${done} / ${LEVELS.length} niveaux · ${stars} ★`;
+  $('selProg').textContent = `${done} / ${LEVELS.length} niveaux · ${compte(stars, 'raie')}`;
   CHAPTERS.forEach(([name, a, b], ci) => {
     const d = document.createElement('section'); d.className = 'chap';
     let chStars = 0;
     for (let i = a; i < b; i++) chStars += save.done[i] || 0;
-    d.innerHTML = `<h3>${ROMAN[ci]}. ${name}<small>${a + 1}–${b} · ${chStars}/${(b - a) * 3} ★</small></h3>`;
+    d.innerHTML = `<h3><span class="rom">${ROMAN[ci]}</span>${name}<small>${a + 1}–${b} · ${chStars}/${(b - a) * 3} raies</small></h3>`;
     const g = document.createElement('div'); g.className = 'lv';
     for (let i = a; i < b; i++) g.appendChild(levelButton(i, i <= mu, i === nu));
     d.appendChild(g); ch.appendChild(d);
@@ -126,6 +131,7 @@ function onWin(): void {
     if (etat.puzzle !== p || etat.mode !== 'play') return;
     $('winT').textContent = last ? 'Lumière éternelle' : WIN_TITLES[p.index % WIN_TITLES.length];
     [...$('winS').children].forEach((e, k) => e.classList.toggle('on', k < stars));
+    $('winS').setAttribute('aria-label', `${compte(stars, 'raie')} sur 3`);
     $('winI').textContent = `Niveau ${p.index + 1} · ${p.moves} coup${p.moves > 1 ? 's' : ''}`
       + (p.hintsUsed ? ` · ${p.hintsUsed} indice${p.hintsUsed > 1 ? 's' : ''}` : '')
       + (last ? ' — tu as terminé KevLumen !' : '');

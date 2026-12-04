@@ -1,0 +1,71 @@
+/* Menus : liste des niveaux, relevé de victoire, notice. Des panneaux de la même table noire,
+   bordés d'un réglet ; plus aucune carte arrondie. */
+#select,#help{background:var(--table)}
+#select{padding-top:0;align-items:stretch}
+#select>:first-child{margin-top:0}
+#select>*{width:min(620px,100%);align-self:center}
+
+/* En-tête collant : retour, titre, progression */
+.tete{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:max(12px,env(safe-area-inset-top)) 0 10px;background:var(--noir);border-bottom:1px solid rgba(255,255,255,.5)}
+.tete .ib{--c:var(--bleu)}
+.tete h2{flex:1;margin:0;font:700 clamp(18px,5.4vw,24px)/1.1 var(--titre);letter-spacing:.04em;text-transform:uppercase}
+.tete .small{flex:0 0 100%;font-size:12px;letter-spacing:.2em;text-transform:uppercase}
+.tete::after{content:"";position:absolute;left:0;right:0;bottom:0;height:9px;background:var(--grad);pointer-events:none;opacity:.7}
+#selProg{padding-bottom:8px}
+#chaps{display:flex;flex-direction:column;padding-bottom:40px}
+
+.chap{margin-top:24px}
+.chap h3{display:flex;align-items:baseline;gap:10px;margin:0 0 10px;padding-bottom:7px;border-bottom:1px solid var(--trait);
+  font:700 13px/1.2 var(--titre);letter-spacing:.1em;text-transform:uppercase;color:var(--blanc)}
+.chap h3 .rom{flex:none;min-width:26px;font-weight:400;color:var(--dim)}
+.chap h3 small{margin-left:auto;font:400 12px "Outfit",system-ui,sans-serif;letter-spacing:.1em;color:var(--dim);white-space:nowrap}
+.lv{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+@media (min-width:560px){.lv{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:12px}}
+/* Une case de niveau : une lame carrée, son numéro gravé, ses trois raies (rouge, jaune, bleu) */
+.lb{position:relative;aspect-ratio:1;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
+  border-radius:2px;background:var(--plaque);border:1px solid rgba(255,255,255,.22);font:700 17px/1 var(--titre);color:var(--blanc);
+  transition:transform .12s,border-color .2s;animation:lbIn .36s cubic-bezier(.2,.8,.3,1) backwards;animation-delay:calc(var(--k,0) * 14ms)}
+@keyframes lbIn{from{opacity:0;transform:translateY(8px)}}
+.lb:hover:not(:disabled){border-color:var(--blanc);transform:translateY(-2px)}
+.lb .st{display:flex;gap:3px;pointer-events:none}
+.lb .st i{width:9px;height:3px;background:rgba(255,255,255,.22)}
+.lb .st i.on:nth-child(1){background:var(--rouge)}
+.lb .st i.on:nth-child(2){background:var(--jaune)}
+.lb .st i.on:nth-child(3){background:var(--bleu)}
+.lb.done{border-color:rgba(255,255,255,.5)}
+.lb:disabled{color:rgba(255,255,255,.45);background:none;border-style:dashed;cursor:default}
+/* le niveau à faire : la lame éclairée, comme le bouton principal */
+.lb.cur{background:var(--blanc);color:var(--noir);border-color:var(--blanc)}
+.lb.cur .st i{background:rgba(11,11,13,.28)}
+
+/* Victoire : le relevé de mesure, posé sur le plateau encore allumé */
+#win{background:rgba(11,11,13,.9)}
+.releve{width:min(430px,100%);display:grid;gap:0;background:var(--table);border:1px solid rgba(255,255,255,.3);border-radius:2px;padding:0 20px 14px}
+.releve>.regle:first-child{margin:0 -20px}
+.releve h2{margin:8px 0 0;font:700 clamp(19px,6vw,26px)/1.15 var(--titre);letter-spacing:.02em;text-transform:uppercase;overflow-wrap:anywhere}
+/* Les trois raies gagnées (rouge, jaune, bleu) : éteintes, elles ne sont qu'un contour */
+/* une bande de spectre : fond noir, une raie fine par teinte, graduée dessous */
+.stars{display:flex;justify-content:space-around;height:52px;margin:18px 0 0;padding:0 8%;background:#000;
+  border:1px solid rgba(255,255,255,.3);border-bottom:0;}
+.stars i{flex:none;width:8px;height:100%;background:rgba(255,255,255,.14)}
+.stars i.on:nth-child(1){background:var(--rouge);box-shadow:0 0 18px rgba(255,77,109,.7)}
+.stars i.on:nth-child(2){background:var(--jaune);box-shadow:0 0 18px rgba(255,210,63,.7)}
+.stars i.on:nth-child(3){background:var(--bleu);box-shadow:0 0 18px rgba(61,165,255,.7)}
+.stars+.regle{margin:0 0 12px;height:9px}
+#win:not(.hide) .stars i.on{transform-origin:50% 100%;animation:raieIn .5s cubic-bezier(.2,.9,.3,1) backwards}
+#win:not(.hide) .stars i.on:nth-child(2){animation-delay:.14s}
+#win:not(.hide) .stars i.on:nth-child(3){animation-delay:.28s}
+@keyframes raieIn{from{opacity:0;transform:scaleY(.1)}}
+.releve .info{margin-bottom:14px;color:var(--dim);font-size:14px}
+
+/* Notice : la fiche du banc, pièce par pièce */
+.notice{width:min(560px,100%);background:var(--noir);border:1px solid rgba(255,255,255,.3);border-radius:2px;padding:0 18px 12px}
+.notice:focus{outline:none}
+.notice .regle{margin:0 -18px}
+.notice h2{margin:8px 0 14px;font:700 clamp(18px,5.4vw,24px)/1.1 var(--titre);letter-spacing:.04em;text-transform:uppercase}
+.row{display:flex;gap:14px;align-items:center;padding:9px 0;border-top:1px solid var(--trait)}
+.row canvas{flex:0 0 52px;width:52px;height:52px}
+.row div{font-size:14px;color:var(--dim)}
+.row b{color:var(--blanc);font-weight:500}
+.notice .btn{margin-top:8px}
