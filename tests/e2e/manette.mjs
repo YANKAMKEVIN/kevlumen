@@ -1,7 +1,7 @@
 // Manette et gestes interrompus, dans un vrai navigateur (Chromium).
 // Une manette simulée (disposition standard) joue un niveau, passe d'un écran à l'autre et
 // ferme les écrans ; puis les bugs corrigés en passe 4 : curseur du clavier affiché après un clic
-// ou un toucher sur « Jouer », toucher interrompu par le système (pointercancel), touche maintenue.
+// ou un toucher sur « Allumer », toucher interrompu par le système (pointercancel), touche maintenue.
 // Lancer : npm run manette   (après npm run build)
 import { chromium, devices } from 'playwright';
 import { startServer } from './serveur.mjs';
@@ -48,9 +48,9 @@ try {
     await page.evaluate(() => __brancher());
     await images(page);
     await bouton(page, BAS);
-    check(await focused(page) === 'bLevels', 'écran titre : la croix passe de « Jouer » à « Niveaux »');
+    check(await focused(page) === 'bLevels', 'écran titre : la croix passe de « Allumer » à « Niveaux »');
     await bouton(page, BAS);
-    check(await focused(page) === 'bHelp', 'la croix descend jusqu\'à « Comment jouer »');
+    check(await focused(page) === 'bHelp', 'la croix descend jusqu\'à « Notice »');
     await bouton(page, A); await shown(page, 'help');
     check(await focused(page) === 'helpCard', 'A ouvre l\'aide');
     check((await page.locator('#help').innerText()).includes('À la manette'), 'l\'aide explique le jeu à la manette');
@@ -58,7 +58,7 @@ try {
     check(await focused(page) === 'bPlay', 'B ferme l\'aide (comme Échap)');
     await bouton(page, A);
     await page.waitForFunction(() => __kl.L && __kl.lay.slots.length > 0);
-    check((await kb(page)).on, 'A sur « Jouer » : le niveau 1 s\'ouvre avec le curseur sur le plateau');
+    check((await kb(page)).on, 'A sur « Allumer » : le niveau 1 s\'ouvre avec le curseur sur le plateau');
 
     // niveau 1 joué à la manette : viser, prendre (RB), poser (A), tourner (A)
     const L = await page.evaluate(() => ({ w: __kl.L.w, sol: __kl.L.sol }));
@@ -99,25 +99,25 @@ try {
     await bouton(page, START); await shown(page, 'select');
     await bouton(page, B); await shown(page, 'title');
     check(await focused(page) === 'bPlay', 'B revient au titre depuis la liste des niveaux');
-    // garder A enfoncé sur « Jouer » n'appuie qu'une fois
+    // garder A enfoncé sur « Allumer » n'appuie qu'une fois
     await page.evaluate(() => { __pad.buttons[0].pressed = true; });
     await page.waitForFunction(() => __kl.L !== null && document.getElementById('title').classList.contains('hide'));
     for (let n = 0; n < 15; n++) await images(page);
     const tenu = await page.evaluate(() => ({ moves: __kl.grid.filter(g => g && !g.fixed).length, held: __kl.kb.held }));
     await page.evaluate(() => { __pad.buttons[0].pressed = false; });
-    check(tenu.moves === 0 && tenu.held === -1, 'A gardé enfoncé : « Jouer » une seule fois, rien ne se passe ensuite sur le plateau');
+    check(tenu.moves === 0 && tenu.held === -1, 'A gardé enfoncé : « Allumer » une seule fois, rien ne se passe ensuite sur le plateau');
     check(errors.length === 0, `aucune erreur dans la console${errors.length ? ' : ' + errors.join(' | ') : ''}`);
     await ctx.close();
   }
 
-  // --- bug : curseur du clavier affiché après un clic ou un toucher sur « Jouer » ---
+  // --- bug : curseur du clavier affiché après un clic ou un toucher sur « Allumer » ---
   for (const [nom, opts] of [['ordinateur', { viewport: { width: 1280, height: 800 } }], ['Pixel 7', devices['Pixel 7']]]) {
     const ctx = await browser.newContext(opts);
     const page = await ctx.newPage();
     await page.goto(URL); await shown(page, 'title');
     if (opts.hasTouch) await page.tap('#bPlay'); else await page.click('#bPlay');
     await page.waitForFunction(() => __kl.L && __kl.lay.slots.length > 0);
-    check(!(await kb(page)).on, `${nom} : « Jouer » à la ${opts.hasTouch ? 'main' : 'souris'}, pas de curseur du clavier sur le plateau`);
+    check(!(await kb(page)).on, `${nom} : « Allumer » à la ${opts.hasTouch ? 'main' : 'souris'}, pas de curseur du clavier sur le plateau`);
     await ctx.close();
   }
   {

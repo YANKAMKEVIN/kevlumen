@@ -18,8 +18,21 @@ npm run build      # construit le jeu dans dist/
 npm run preview    # sert dist/ sous /kevlumen/, comme GitHub Pages
 ```
 
+## Identité : le banc d'optique
+
+L'interface est fabriquée avec ce dont le jeu parle : un banc d'optique de laboratoire.
+
+- **Matière** : table optique noire mate (`#0B0B0D`) percée d'un trou tous les 24 px, bordée de réglets gravés (un trait tous les 8 px, un long tous les 40 px). Coins usinés (2 px), aucun verre flouté.
+- **Lettrage** : Syncopate (titres, boutons, numéros ; Apache 2.0, embarquée dans `src/assets/fonts/` avec sa licence) et Outfit (texte).
+- **Bouton** : un rayon réfracté. Un rayon blanc arrive de la gauche, traverse une lame de verre à faces parallèles (le libellé) et ressort décalé ; le bouton principal est la lame éclairée, qui disperse la lumière en trois raies.
+- **Code couleur** (le spectre du prisme) : blanc = action principale ; bleu `#3DA5FF` = se repérer (niveaux, notice, consigne, focus) ; jaune `#FFD23F` = indice ; rouge `#FF4D6D` = recommencer, erreur. Les étoiles d'un niveau sont ses trois **raies** (rouge, jaune, bleu).
+- **Vocabulaire** : « Allumer » (au lieu de « Jouer »), « Notice » (au lieu de « Comment jouer »).
+- **Mouvement** : au repos, un éclat de lumière parcourt le rayon incident du bouton principal et du montage du titre, puis les raies s'avivent (4,2 s, `transform` et `opacity` seulement ; coupé avec « Effets réduits »).
+
+Le code est dans `src/habillage/` (CSS : `banc`, `titre`, `menus`, `hud`) et `src/view/theme.ts` (teintes du canvas, contrastes).
+
 ## Visuels
-L'affiche de l'écran titre et le fond de chacun des 6 chapitres sont peints avec Codex (`src/assets/art/`, WebP). Les prompts sont dans `tools/art/prompts.json` ; `tools/art/generer.sh` les génère et `tools/art/finir.py` les recadre et les exporte. Le centre des fonds reste sombre pour laisser le plateau lisible. Sans eux, le fond procédural d'origine prend le relais (`src/view/background.ts`).
+L'affiche (montée en diapositive sur le banc de l'écran titre) et le fond de chacun des 6 chapitres sont peints avec Codex (`src/assets/art/`, WebP). Les prompts sont dans `tools/art/prompts.json` ; `tools/art/generer.sh` les génère et `tools/art/finir.py` les recadre et les exporte. Le centre des fonds reste sombre pour laisser le plateau lisible. Sans eux, la table optique nue prend le relais (`src/view/background.ts`).
 
 ## Règles
 
@@ -34,7 +47,7 @@ L'affiche de l'écran titre et le fond de chacun des 6 chapitres sont peints ave
 ## Contenu
 
 - 30 niveaux en 6 chapitres : Reflets, Séparateurs, Filtres, Prismes, Ombres, Aurore.
-- Indices, annuler, recommencer, étoiles et progression sauvegardée dans le navigateur.
+- Indices, annuler, recommencer, raies (les étoiles du jeu : trois par niveau, une de moins par indice) et progression sauvegardée dans le navigateur.
 - Partie en cours gardée pour chaque niveau : on quitte quand on veut, on retrouve le plateau où on l'a laissé (l'indice déjà pris reste compté).
 - Jeu complet au clavier : flèches pour viser une case, `1`–`9` pour prendre une pièce de la réserve, `Entrée`/`Espace` pour la poser ou tourner la pièce visée, `Suppr` pour la reprendre, `H` indice, `R` recommencer, `Ctrl+Z` annuler, `Échap` pour lâcher ou fermer un écran. Chaque action est annoncée aux lecteurs d'écran. Une touche gardée enfoncée n'agit qu'une fois (seules les flèches se répètent).
 - Jeu complet à la manette (disposition standard) : croix ou stick gauche pour viser une case ou passer d'un bouton à l'autre dans les écrans, `A` poser, tourner ou appuyer, `LB`/`RB` pièce précédente/suivante de la réserve, `X` reprendre, `Y` indice, `Select` annuler, `Start` liste des niveaux, `B` lâcher ou fermer. Pas de « recommencer » à la manette (il ne s'annule pas).
@@ -43,7 +56,7 @@ L'affiche de l'écran titre et le fond de chacun des 6 chapitres sont peints ave
 
 ## Technique
 
-Version 1.4.1 (affichée sur l'écran titre). TypeScript strict, construit par Vite (base relative : le même build marche à la racine et sous `/kevlumen/`).
+Version 1.5.0 (affichée sur l'écran titre). TypeScript strict, construit par Vite (base relative : le même build marche à la racine et sous `/kevlumen/`).
 
 ```
 src/
@@ -60,8 +73,10 @@ src/
     describe.ts   le plateau en mots (lecteurs d'écran), déplacement du curseur clavier (sans DOM, testé)
     pad.ts        manette : boutons à l'appui, directions répétées, bouton voisin d'un écran (sans DOM, testé)
     fx.ts         niveau d'effets (« Effets réduits »)
+    theme.ts      teintes du banc d'optique pour le canvas, contrastes (sans DOM, testé)
     frame.ts      boucle d'affichage, détection de la victoire, pause onglet caché
-    pieces.ts, beams.ts, board.ts, particles.ts, background.ts, title.ts
+    pieces.ts, beams.ts, board.ts, particles.ts, background.ts
+  habillage/  l'identité « banc d'optique » en CSS : banc (matière, lettrage, boutons), titre, menus, hud
   app/      application : écrans, gestes (input.ts), clavier (keyboard.ts), manette (manette.ts), son, sauvegarde du navigateur, visuels
   main.ts   point d'entrée
 ```
@@ -93,20 +108,21 @@ npm run typecheck   # TypeScript strict
 npm test            # Vitest : ~340 tests unitaires
 npm run coverage    # les mêmes, avec seuils de couverture bloquants (moteur, vue sans DOM)
 npm run build
-npm run e2e         # Playwright sur le build : fumée + partie complète + clavier + manette ; captures dans test-results/
+npm run e2e         # Playwright sur le build : fumée + partie complète + clavier + manette + habillage ; captures dans test-results/
 npm run check       # tout, dans l'ordre de la CI
 ```
 
 - **Unitaires** (`tests/unit`) : rayons (miroir, séparateur, filtre, prisme, ombre, couleurs), règles d'une partie (poser, reprendre, tourner, annuler, indices, victoire), progression, sauvegarde (abîmée, trop récente, stockage bloqué ou plein, migrations, ancien format), mise en page sur trois écrans, animations. Chacun des 30 niveaux est **résolu par le solveur** sans regarder la solution enregistrée, et chaque solution enregistrée est vérifiée. Un parcours complet joue les 30 niveaux avec la sauvegarde relue après chacun. Des règles de structure vérifient que le moteur reste pur et qu'aucun fichier ne dépasse 400 lignes.
 - **Fumée** (`npm run smoke`) : le jeu joue tout seul sur ordinateur, iPhone SE et Pixel 7 couché ; échoue sur toute erreur console, un bouton hors écran, une page qui déborde ou une chute d'images/s.
 - **Clavier et accessibilité** (`npm run clavier`) : 6 niveaux variés résolus sans souris, focus des écrans, Échap, zone lue par les lecteurs d'écran, partie en cours retrouvée après rechargement (indice compris), parties abîmées écartées, annuler pendant un glisser, « Effets réduits » (moins d'éclats mesurés, réglage gardé, suit le système), interrupteur au doigt sur iPhone SE.
-- **Manette et gestes interrompus** (`npm run manette`) : une manette simulée parcourt le titre, l'aide, la liste des niveaux et gagne le niveau 1 ; un bouton gardé enfoncé n'agit qu'une fois ; pas de curseur du clavier après un clic ou un toucher sur « Jouer » ; un toucher ou un glisser interrompu par le système (pointercancel) ne tourne ni ne déplace rien ; Entrée maintenue ne pose la pièce qu'une fois.
+- **Manette et gestes interrompus** (`npm run manette`) : une manette simulée parcourt le titre, l'aide, la liste des niveaux et gagne le niveau 1 ; un bouton gardé enfoncé n'agit qu'une fois ; pas de curseur du clavier après un clic ou un toucher sur « Allumer » ; un toucher ou un glisser interrompu par le système (pointercancel) ne tourne ni ne déplace rien ; Entrée maintenue ne pose la pièce qu'une fois.
+- **Habillage** (`npm run habillage`) : sur 360 × 800, 320 × 568 et téléphone couché, verbe « Allumer », Syncopate chargée depuis le jeu, cibles tactiles d'au moins 48 px, texte d'au moins 12 px, rien qui déborde, aucun calque décoratif sous le doigt, raies de victoire, animations coupées si le système le demande. Les tests unitaires (`tests/unit/habillage.test.ts`) vérifient la palette, les contrastes AA et l'absence des composants proscrits.
 - Les serveurs des tests prennent un port au hasard entre 5200 et 5999 et vérifient que la page servie est bien KevLumen (machine partagée).
 - **Partie complète** (`npm run partie`) : les 30 niveaux résolus à la souris par de vrais glisser-déposer, écran de victoire et étoiles, réglage du son et progression relus après rechargement, ancien format repris, sauvegarde abîmée, pause quand l'onglet est caché, DPR plafonné sur un écran dense ; puis 3 niveaux au doigt sur iPhone SE.
 
 ## CI et publication
 
-`.github/workflows/tests.yml`, sur chaque PR et chaque push sur `main` : types, tests unitaires avec seuils de couverture, build, puis fumée, partie complète et clavier dans Chromium. Tout échec bloque.
+`.github/workflows/tests.yml`, sur chaque PR et chaque push sur `main` : types, tests unitaires avec seuils de couverture, build, puis fumée, partie complète, clavier, manette et habillage dans Chromium. Tout échec bloque.
 Reste à régler par le propriétaire du dépôt : rendre ces vérifications obligatoires avant fusion (*Settings > Branches > main*).
 Sur `main`, si tout passe, le build est publié sur GitHub Pages (réglage à faire une fois dans le dépôt : *Settings > Pages > Source : GitHub Actions*).
 

@@ -55,7 +55,7 @@ try {
   check(/^v\d+\.\d+\.\d+$/.test(await page.locator('#ver').innerText()), 'numéro de version sur l\'écran titre');
   await page.waitForFunction(() => window.__klArt !== undefined, null, { timeout: 15000 });
   check(await page.evaluate(() => window.__klArt) === 7, 'les 7 visuels peints sont chargés');
-  check((await page.locator('#title').evaluate(el => getComputedStyle(el).backgroundImage)).match(/titre[-\w]*\.webp/) !== null, 'affiche peinte derrière l\'écran titre');
+  check((await page.locator('#title .diapo i').evaluate(el => getComputedStyle(el).backgroundImage)).match(/titre[-\w]*\.webp/) !== null, 'affiche peinte dans la diapositive du banc (écran titre)');
   await page.screenshot({ path: `${OUT}/partie-0-titre.png` });
   await page.click('#bPlay');
   await page.waitForFunction(() => __kl.L && __kl.lay.slots.length > 0);

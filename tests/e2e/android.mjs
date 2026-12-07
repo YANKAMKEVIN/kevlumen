@@ -106,9 +106,9 @@ try {
   await until(page, 'le jeu démarre', () => !!window.__kl && !document.getElementById('title').classList.contains('hide'), 120000);
   check(true, `appli ouverte et écran titre affiché en ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   // Charge les polices depuis les fichiers de l'appli (elles ne sont lues qu'à leur premier usage).
-  await page.evaluate(() => Promise.all(['500 20px "Cormorant Garamond"', '400 20px Outfit'].map((f) => document.fonts.load(f))).then(() => document.fonts.ready)).catch(() => {});
+  await page.evaluate(() => Promise.all(['700 20px Syncopate', '400 20px Syncopate', '400 20px Outfit'].map((f) => document.fonts.load(f))).then(() => document.fonts.ready)).catch(() => {});
   check(
-    await page.evaluate(() => ['Cormorant Garamond', 'Outfit'].every((n) => [...document.fonts].some((f) => f.family.replace(/"/g, '') === n && f.status === 'loaded'))),
+    await page.evaluate(() => ['Syncopate', 'Outfit'].every((n) => [...document.fonts].some((f) => f.family.replace(/"/g, '') === n && f.status === 'loaded'))),
     'polices embarquées chargées (hors ligne)',
   );
   check(await page.evaluate(() => window.Capacitor?.isNativePlatform() && document.documentElement.classList.contains('natif')), 'pont natif Capacitor actif');
@@ -118,13 +118,13 @@ try {
   await shot('1-titre');
 
   // Aide et liste des niveaux au doigt ; le retour ramène au titre.
-  await toucherVers(page, '#bHelp', 'aide au toucher', ecran, 'help');
+  await toucherVers(page, '#bHelp', 'notice au toucher', ecran, 'help');
   await retourVers(page, "retour sur l'aide : titre", ecran, 'title');
   await toucherVers(page, '#bLevels', 'niveaux au toucher', ecran, 'select');
   await retourVers(page, 'retour sur les niveaux : titre', ecran, 'title');
 
   // Premier niveau.
-  await toucherVers(page, '#bPlay', 'premier niveau au toucher', () => !!window.__kl.L && window.__kl.lay.slots.length > 0 && document.getElementById('title').classList.contains('hide'));
+  await toucherVers(page, '#bPlay', 'premier niveau au toucher (« Allumer »)', () => !!window.__kl.L && window.__kl.lay.slots.length > 0 && document.getElementById('title').classList.contains('hide'));
   await sleep(1500);
   await shot('2-niveau');
   const fps = await measureFps(page);
